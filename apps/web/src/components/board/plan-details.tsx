@@ -1,6 +1,7 @@
 import type { PlanView, SkuMetrics } from '@grace/contracts';
 import { formatPermille, skuLabel } from '@/lib/format';
 import { BundleList, type Names } from './plan-bundles';
+import { RouteSchematic } from './route-schematic';
 import { ExplanationRows, WarningList } from './plan-explanations';
 
 function MetricsCard({ m }: { m: SkuMetrics }) {
@@ -22,6 +23,7 @@ function MetricsCard({ m }: { m: SkuMetrics }) {
 export function PlanDetails({ plan, names }: { plan: PlanView; names: Names }) {
   return (
     <div className="grid gap-4">
+      <RouteSchematic plan={plan} names={names} />
       <BundleList bundles={plan.bundles} names={names} />
       <div className="grid gap-3 sm:grid-cols-2">
         {plan.metricsBySku.map((m) => <MetricsCard key={m.sku} m={m} />)}
