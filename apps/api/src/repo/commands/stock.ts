@@ -9,7 +9,7 @@ import { buildMovement, movementOp } from '../movement';
 import { getMovement, getStock, requireMeta } from '../read';
 import { commit, withRetry } from '../tx';
 import type { Actor } from '../types';
-import { toStockView } from '../../views/mappers';
+import { toStockRowView } from '../../views/mappers';
 import type { Ctx } from './shared';
 
 
@@ -38,7 +38,7 @@ export function receiveStock(ctx: Ctx, actor: Actor, input: ReceiveStockInput) {
         movementOp(ctx, movement),
         metaBumpOp(ctx, now),
       ],
-      result: { stock: toStockView({ ...stock, ...next }), movement, revision: meta.revision + 1 },
+      result: { stock: toStockRowView({ ...stock, ...next }), movement, revision: meta.revision + 1 },
       classify: async () => {
         if (await getMovement(ctx, id)) throw new AppError('DUPLICATE_REQUEST', 'This request was already processed');
         throw new AppError('VERSION_CONFLICT', 'Stock changed; refresh and retry');

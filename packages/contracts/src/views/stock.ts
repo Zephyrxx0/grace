@@ -8,3 +8,6 @@ export type StockView = {
   receivedTotal: number;
   version: number;
 };
+
+/** A stock row with its identity, returned by command responses. */
+export type StockRowView = StockView & { pointId: string };

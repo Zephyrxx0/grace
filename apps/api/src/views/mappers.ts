@@ -1,4 +1,4 @@
-import type { MovementView, NeedView, PlanView, StockView, TaskView } from '@grace/contracts';
+import type { MovementView, NeedView, PlanView, StockRowView, StockView, TaskView } from '@grace/contracts';
 import { actionable, isOverCommitted } from '@grace/domain';
 import type { MovementRow, NeedRow, PlanRow, StockRow, TaskRow } from '../repo/types';
 import type { Lookup } from './lookup';
@@ -46,3 +46,5 @@ export const toPlanView = (p: PlanRow, revision: number): PlanView => ({
   ...p,
   effectiveStatus: p.status === 'APPROVED' ? 'APPROVED' : p.inputRevision === revision ? 'DRAFT' : 'STALE',
 });
+
+export const toStockRowView = (s: StockRow): StockRowView => ({ ...toStockView(s), pointId: s.pointId });
