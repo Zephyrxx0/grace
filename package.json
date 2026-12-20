@@ -1,18 +1,29 @@
 {
   "name": "grace",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.10.1",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "pnpm -r --if-present test",
-    "typecheck": "pnpm -r --if-present typecheck",
+    "typecheck": "pnpm -r --if-present typecheck && tsc --noEmit -p tsconfig.json",
     "build": "pnpm --filter @grace/api build && pnpm --filter @grace/web build",
-    "dev:web": "pnpm --filter @grace/web dev"
+    "dev:web": "pnpm --filter @grace/web dev",
+    "seed:local": "node --env-file-if-exists=apps/api/.env --import tsx scripts/seed.ts",
+    "reset:local": "node --env-file-if-exists=apps/api/.env --import tsx scripts/reset.ts",
+    "seed:demo": "node --import tsx scripts/seed.ts",
+    "test:integration": "vitest run --config tests/integration/vitest.config.ts"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
     "vitest": "^3.2.0",
     "tsx": "^4.20.0",
-    "@types/node": "^22.0.0"
+    "@types/node": "^22.0.0",
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "@grace/contracts": "workspace:*",
+    "@grace/domain": "workspace:*"
   }
 }
