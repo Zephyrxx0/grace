@@ -49,38 +49,42 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #f7f6f3;
+  --foreground: #202b39;
+  --card: #ffffff;
+  --card-foreground: #202b39;
+  --popover: #ffffff;
+  --popover-foreground: #202b39;
+  --primary: #25394f;
+  --primary-foreground: #ffffff;
+  --secondary: #e9edf0;
+  --secondary-foreground: #25394f;
+  --muted: #f0efeb;
+  --muted-foreground: #64717e;
+  --accent: #e9edf0;
+  --accent-foreground: #25394f;
+  --destructive: #a63c38;
+  --border: #e1e2df;
+  --input: #d7dbde;
+  --ring: #738da3;
+  --chart-1: #42705a;
+  --chart-2: #667f98;
+  --chart-3: #d5a35e;
+  --chart-4: #a7b0b5;
+  --chart-5: #25394f;
+  --warm-accent: #b47c35;
+  --demo-bg: #f5efe4;
+  --demo-fg: #795727;
+  --demo-border: #eae0cd;
+  --radius: 0.75rem;
+  --sidebar: #f7f6f3;
+  --sidebar-foreground: #202b39;
+  --sidebar-primary: #25394f;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #e9edf0;
+  --sidebar-accent-foreground: #25394f;
+  --sidebar-border: #e1e2df;
+  --sidebar-ring: #738da3;
 }
 
 .dark {
@@ -127,4 +131,14 @@
   html {
     @apply font-sans;
   }
+}
+
+@layer base {
+  body { font-feature-settings: "ss01"; }
+  button:not(:disabled), a { cursor: pointer; }
+  ::selection { background: #dbe5e9; color: #25394f; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
