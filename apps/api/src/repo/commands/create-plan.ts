@@ -4,6 +4,7 @@ import { proposeAllocation, type AllocationInput } from '@grace/domain';
 import { AppError } from '../../errors';
 import { toPlanView } from '../../views/mappers';
 import { requireRole } from '../authz';
+import { laneDistancesFor } from './lane-distances';
 import { notExists } from '../expr';
 import { planItem } from '../items';
 import { loadCampaign } from '../read';
@@ -39,6 +40,7 @@ export async function createPlan(ctx: Ctx, actor: Actor, input: GeneratePlanInpu
     inputRevision: snapshot.meta.revision,
     scope: input.sku ? { sku: input.sku } : {},
     ...proposal,
+    laneDistances: laneDistancesFor(proposal.transfers, snapshot.meta.distances),
     createdAt: ctx.now(),
     createdBy: actor.sub,
     version: 1,

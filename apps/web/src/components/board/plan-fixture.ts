@@ -10,6 +10,10 @@ export const planFixture: PlanView = {
   policy: 'URGENT_THEN_FAIR', skus: ['blanket', 'jacket'],
   transfers: bundles.map(({ pointId, shelterId, sku, quantity }) => ({ pointId, shelterId, sku, quantity })),
   bundles,
+  laneDistances: [
+    { pointId: 'p1', shelterId: 'shelter-a', distanceKm: 2 }, { pointId: 'p1', shelterId: 'shelter-b', distanceKm: 5 },
+    { pointId: 'p2', shelterId: 'shelter-c', distanceKm: 6 }, { pointId: 'p2', shelterId: 'shelter-b', distanceKm: 3 },
+  ],
   perShelter: [{
     shelterId: 'shelter-c', sku: 'blanket', requested: 50, delivered: 0, committed: 10, actionable: 40, proposed: 20, remainingUnmet: 20,
     reasonCodes: ['LIMITED_STOCK'], explanation: 'Pine Shelter gets 20 of 40 blankets because stock is limited.',

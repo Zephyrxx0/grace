@@ -42,7 +42,12 @@ export type AllocationProposal = {
   warnings: string[];
 };
 
+/** One-way synthetic distance proxy for a collection point -> shelter lane used by a plan. */
+export type LaneDistance = { pointId: string; shelterId: string; distanceKm: number };
+
 export type PlanView = AllocationProposal & {
+  /** One row per distinct lane used by `transfers`, copied from the campaign distances at generation time. */
+  laneDistances: LaneDistance[];
   planId: string;
   status: PlanStatus;
   effectiveStatus: EffectivePlanStatus;

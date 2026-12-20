@@ -42,8 +42,10 @@ export const toMovementView = (m: MovementRow, names: Lookup): MovementView => (
   actorName: names.personaName(m.actorId) ?? m.actorId,
 });
 
+/** Plans stored before lane distances existed have no `laneDistances`; read them as having none. */
 export const toPlanView = (p: PlanRow, revision: number): PlanView => ({
   ...p,
+  laneDistances: p.laneDistances ?? [],
   effectiveStatus: p.status === 'APPROVED' ? 'APPROVED' : p.inputRevision === revision ? 'DRAFT' : 'STALE',
 });
 
