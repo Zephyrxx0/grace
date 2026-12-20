@@ -1,0 +1,8 @@
+# Copy to samconfig.toml (git-ignored). Never commit SessionSecret; pass it inline on deploy.
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "grace-mvp"
+region = "ap-south-1"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true

@@ -1,0 +1,15 @@
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+.aws-sam/
+.env
+.env.local
+.env.*.local
+!.env.example
+samconfig.toml
+*.zip
+*.tsbuildinfo
+coverage/
+next-env.d.ts

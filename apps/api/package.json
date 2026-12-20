@@ -1,0 +1,14 @@
+{
+  "name": "@grace/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/handler.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "dev": "node --env-file-if-exists=.env --import tsx src/local-server.ts"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
