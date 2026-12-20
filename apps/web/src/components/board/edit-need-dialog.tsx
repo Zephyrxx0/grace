@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { patchNeed } from '@/lib/api';
 import { skuLabel } from '@/lib/format';
+import { projectNeedEdit } from '@/lib/projections';
 import { useReturnFocus } from '@/lib/use-return-focus';
 import { useSubmit } from '@/lib/use-submit';
 
@@ -40,6 +41,28 @@ const parseRequested = (raw: string): number | null => {
   const n = Number(raw);
   return raw.trim() !== '' && Number.isInteger(n) && n >= 0 && n <= 10000 ? n : null;
 };
+
+const OVER_WARN = 'This is less than what is already promised or delivered. No bundle is cancelled automatically and picked-up stock stays in transit — the coordinator must review.';
+
+function EditPreview({ need, requested, urgent }: { need: NeedView; requested: string; urgent: boolean }) {
+  const value = parseRequested(requested);
+  const p = value === null ? null : projectNeedEdit(need, value);
+  const urgentChanged = urgent !== need.urgent;
+  return (
+    <div aria-live="polite" className="grid gap-1 rounded-md border bg-muted/30 p-2 text-xs">
+      {p && (
+        <>
+          <p className="font-medium">Preview (estimate)</p>
+          <p>{p.currentActionable !== p.projectedActionable
+            ? `Actionable: ${p.currentActionable} → ${p.projectedActionable}`
+            : `Actionable stays ${p.projectedActionable}`}</p>
+          {urgentChanged && <p>{`Urgent priority will be turned ${urgent ? 'on' : 'off'} — it changes priority, not quantity.`}</p>}
+          {p.overCommitted && <p className="text-destructive">{OVER_WARN}</p>}
+        </>
+      )}
+    </div>
+  );
+}
 
 /** Mounts the form only while a need is selected, so each need starts with its own current values. */
 export function EditNeedDialog(props: EditNeedDialogProps) {
@@ -87,6 +110,7 @@ function EditNeedForm({ need, shelterName, token, onClose, onDone, onConflict }:
               aria-invalid={reqError ? true : undefined} onChange={(e) => setRequested(e.target.value)} />
             <p aria-live="polite" className="min-h-4 text-xs text-destructive">{reqError}</p>
           </div>
+          <EditPreview need={need} requested={requested} urgent={urgent} />
           <div className="flex items-center gap-2">
             <Checkbox id="need-urgent" checked={urgent} disabled={pending} onCheckedChange={(c) => setUrgent(c === true)} />
             <Label htmlFor="need-urgent">Urgent</Label>
