@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { PlanView } from '@grace/contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProposalPanel } from './proposal-panel';
-import { names, planFixture } from './plan-fixture';
+import { boardPoints, boardShelters, names, planFixture } from './plan-fixture';
 
 vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api');
@@ -20,7 +20,7 @@ function setup(draft: PlanView | null, rev = 7, approved: PlanView | null = null
     token: 't', busy, onBusy: vi.fn((op: string | null) => void calls.push(`busy:${op}`)),
     refresh: vi.fn(async () => void calls.push('refresh')), notify: vi.fn(() => void calls.push('notify')), names,
   };
-  render(<ProposalPanel draft={draft} approved={approved} campaign={{ ...campaign, revision: rev }} ctx={ctx} />);
+  render(<ProposalPanel draft={draft} approved={approved} campaign={{ ...campaign, revision: rev }} points={boardPoints} shelters={boardShelters} ctx={ctx} />);
   return { ctx, calls, user: userEvent.setup() };
 }
 

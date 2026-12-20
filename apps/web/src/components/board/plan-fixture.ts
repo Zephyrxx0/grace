@@ -27,3 +27,21 @@ export const names = {
   point: (id: string) => ({ p1: 'North Depot', p2: 'South Depot' })[id] ?? id,
   shelter: (id: string) => ({ 'shelter-a': 'Oak Shelter', 'shelter-b': 'Maple Shelter', 'shelter-c': 'Pine Shelter' })[id] ?? id,
 };
+
+type Board = import('@grace/contracts').BoardResponse;
+const stock = (sku: string, available: number, reserved = 0) => ({ sku, available, reserved, inTransit: 0, delivered: 0, lost: 0, receivedTotal: available, version: 1 });
+const need = (shelterId: string, sku: string, requested: number, committed = 0) => ({
+  needId: `${shelterId}-${sku}`, shelterId, sku, requested, delivered: 0, committed, actionable: Math.max(0, requested - committed),
+  urgent: false, overCommitted: false, version: 1, updatedAt: '2025-01-01T10:00:00.000Z',
+});
+
+/** Board-shaped balances that cover `planFixture` in full. */
+export const boardPoints: Board['points'] = [
+  { pointId: 'p1', name: 'North Depot', order: 1, stock: [stock('blanket', 80), stock('jacket', 10)] },
+  { pointId: 'p2', name: 'South Depot', order: 2, stock: [stock('blanket', 20), stock('jacket', 15)] },
+];
+export const boardShelters: Board['shelters'] = [
+  { shelterId: 'shelter-a', name: 'Oak Shelter', order: 1, needs: [need('shelter-a', 'blanket', 100), need('shelter-a', 'jacket', 10)] },
+  { shelterId: 'shelter-b', name: 'Maple Shelter', order: 2, needs: [need('shelter-b', 'blanket', 30), need('shelter-b', 'jacket', 10)] },
+  { shelterId: 'shelter-c', name: 'Pine Shelter', order: 3, needs: [need('shelter-c', 'blanket', 50, 10), need('shelter-c', 'jacket', 5)] },
+];

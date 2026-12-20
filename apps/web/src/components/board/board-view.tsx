@@ -56,7 +56,7 @@ function BoardContent({ session }: { session: Session }) {
               <NeedTable shelters={data.shelters} changedIds={changes.needs} onEdit={(need, shelterName) => setEditing({ need, shelterName })} />
             </Section>
             <Section id="proposal" title="Allocation proposal">
-              <ProposalPanel draft={data.plans.latestDraft} approved={data.plans.latestApproved} campaign={data.campaign} ctx={ctx} />
+              <ProposalPanel draft={data.plans.latestDraft} approved={data.plans.latestApproved} campaign={data.campaign} points={data.points} shelters={data.shelters} ctx={ctx} />
             </Section>
             <Section id="tasks" title="Delivery tasks"><TaskTable tasks={data.tasks} ctx={ctx} changedIds={changes.tasks} /></Section>
             <Section id="activity" title="Recent activity" description="Latest 50 stock and delivery movements."><ActivityTable movements={data.activity} changedIds={changes.activity} /></Section>

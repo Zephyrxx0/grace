@@ -2,7 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApprovePlanDialog } from './approve-plan-dialog';
-import { names, planFixture } from './plan-fixture';
+import type { BoardResponse } from '@grace/contracts';
+import { boardPoints, boardShelters, names, planFixture } from './plan-fixture';
 
 vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api');
@@ -12,11 +13,11 @@ import { ApiError, approvePlan } from '@/lib/api';
 
 const approve = vi.mocked(approvePlan);
 
-function setup() {
+function setup(points: BoardResponse['points'] = boardPoints, draft = planFixture) {
   const ctx = { token: 't', busy: null, onBusy: vi.fn(), refresh: vi.fn().mockResolvedValue(undefined), notify: vi.fn(), names };
   const onClose = vi.fn();
   const onRegenerate = vi.fn();
-  render(<ApprovePlanDialog draft={planFixture} revision={7} ctx={ctx} onClose={onClose} onRegenerate={onRegenerate} />);
+  render(<ApprovePlanDialog draft={draft} revision={7} points={points} shelters={boardShelters} ctx={ctx} onClose={onClose} onRegenerate={onRegenerate} />);
   return { ctx, onClose, onRegenerate, user: userEvent.setup() };
 }
 const confirm = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'Approve & create tasks' }));
@@ -82,5 +83,31 @@ describe('ApprovePlanDialog', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(ctx.notify).not.toHaveBeenCalled();
     expect(ctx.onBusy).toHaveBeenLastCalledWith(null);
+  });
+
+  it('shows current-plus-proposal consequences', () => {
+    setup();
+    expect(screen.getByRole('region', { name: 'If approved' })).toBeInTheDocument();
+    expect(screen.getByText('6 open pickup tasks will be created')).toBeInTheDocument();
+    expect(screen.getByText(/North Depot · Blankets: available 80 → 10, reserved 0 → 70/)).toBeInTheDocument();
+    expect(screen.getByText(/Oak Shelter · Blankets: promised \(committed\) 0 → 40, still needed 100 → 60/)).toBeInTheDocument();
+    expect(screen.getByText(/Pine Shelter · Blankets: promised \(committed\) 10 → 30, still needed 40 → 20/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing is delivered until a shelter confirms receipt\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Not enough available stock/)).not.toBeInTheDocument();
+  });
+
+  it('warns on insufficient stock but still lets the server decide', async () => {
+    approve.mockResolvedValueOnce({ data: { summary: { tasksCreated: 6 } } } as never);
+    const low = boardPoints.map((p) => (p.pointId === 'p1' ? { ...p, stock: p.stock.map((s) => (s.sku === 'blanket' ? { ...s, available: 50 } : s)) } : p));
+    const { user } = setup(low);
+    expect(screen.getByText('Not enough available stock for this plan — approval will be refused')).toBeInTheDocument();
+    await confirm(user);
+    expect(approve).toHaveBeenCalledWith('t', 'plan-1', { expectedRevision: 7 });
+  });
+
+  it('leaves an empty plan without a consequence section', () => {
+    setup(boardPoints, { ...planFixture, bundles: [], transfers: [] });
+    expect(screen.queryByRole('region', { name: 'If approved' })).not.toBeInTheDocument();
+    expect(screen.getByText(/creates 0 pickup tasks\. This is atomic/)).toBeInTheDocument();
   });
 });

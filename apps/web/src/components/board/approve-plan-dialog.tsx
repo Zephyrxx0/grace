@@ -1,12 +1,14 @@
 'use client';
 
-import type { PlanView } from '@grace/contracts';
+import type { BoardResponse, PlanView } from '@grace/contracts';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { approvePlan, type ApiError } from '@/lib/api';
 import { currentRevisionOf, isApiError } from '@/lib/errors';
 import type { ActionContext } from './action-context';
+import { summarizeApproval } from './approval-summary';
+import { ApprovalConsequences } from './approval-consequences';
 import { BundleList } from './plan-bundles';
 import { useReturnFocus } from '@/lib/use-return-focus';
 import { useSubmit } from '@/lib/use-submit';
@@ -14,16 +16,19 @@ import { useSubmit } from '@/lib/use-submit';
 export type ApprovePlanDialogProps = {
   draft: PlanView;
   revision: number;
+  points: BoardResponse['points'];
+  shelters: BoardResponse['shelters'];
   ctx: ActionContext;
   onClose: () => void;
   onRegenerate: () => void;
 };
 
 /** Parent renders this only while open, so every opening starts clean. */
-export function ApprovePlanDialog({ draft, revision, ctx, onClose, onRegenerate }: ApprovePlanDialogProps) {
+export function ApprovePlanDialog({ draft, revision, points, shelters, ctx, onClose, onRegenerate }: ApprovePlanDialogProps) {
   useReturnFocus();
   const { pending, error, run } = useSubmit();
   const n = draft.bundles.length;
+  const summary = summarizeApproval(draft.bundles, points, shelters);
 
   // Closes, re-reads the board, then reports the conflict. Returns true = handled.
   const conflict = async (err: ApiError) => {
@@ -62,6 +67,7 @@ export function ApprovePlanDialog({ draft, revision, ctx, onClose, onRegenerate 
         <DialogHeader><DialogTitle>Approve proposal</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">planning version {revision}</p>
         <BundleList bundles={draft.bundles} names={ctx.names} />
+        <ApprovalConsequences summary={summary} names={ctx.names} />
         <p className="text-sm">Approving reserves stock and creates {n} pickup tasks. This is atomic: if anything changed, nothing is written.</p>
         {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
         <DialogFooter>

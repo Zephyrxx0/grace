@@ -13,7 +13,10 @@ import type { ActionContext } from './action-context';
 import { ApprovePlanDialog } from './approve-plan-dialog';
 import { PlanDetails } from './plan-details';
 
-type Props = { draft: PlanView | null; approved: PlanView | null; campaign: BoardResponse['campaign']; ctx: ActionContext };
+type Props = {
+  draft: PlanView | null; approved: PlanView | null; campaign: BoardResponse['campaign'];
+  points: BoardResponse['points']; shelters: BoardResponse['shelters']; ctx: ActionContext;
+};
 
 function makeGenerate(campaign: Props['campaign'], ctx: ActionContext) {
   return async () => {
@@ -30,7 +33,7 @@ function makeGenerate(campaign: Props['campaign'], ctx: ActionContext) {
   };
 }
 
-export function ProposalPanel({ draft, approved, campaign, ctx }: Props) {
+export function ProposalPanel({ draft, approved, campaign, points, shelters, ctx }: Props) {
   const [approveOpen, setApproveOpen] = useState(false);
   const generate = makeGenerate(campaign, ctx);
   const stale = !!draft && (draft.effectiveStatus === 'STALE' || draft.inputRevision !== campaign.revision);
@@ -54,7 +57,7 @@ export function ProposalPanel({ draft, approved, campaign, ctx }: Props) {
           <p className="text-xs text-muted-foreground">Last approved plan: {approved.bundles.length} bundles · approved {formatTime(approved.approvedAt)}</p>
         )}
         {approveOpen && draft && (
-          <ApprovePlanDialog draft={draft} revision={campaign.revision} ctx={ctx} onClose={() => setApproveOpen(false)} onRegenerate={() => void generate()} />
+          <ApprovePlanDialog draft={draft} revision={campaign.revision} points={points} shelters={shelters} ctx={ctx} onClose={() => setApproveOpen(false)} onRegenerate={() => void generate()} />
         )}
       </CardContent>
     </Card>
