@@ -65,7 +65,7 @@ type StockBuckets = { available: number; reserved: number; inTransit: number; de
 type Deltas = Partial<StockBuckets>;  // applied arithmetically; all zero keys omitted or included as 0
 ```
 
-Rules to implement exactly (see [DATA_MODEL](../../DATA_MODEL.md#3-need-accounting) and §6):
+Rules to implement exactly (see [DATA_MODEL](../../docs/DATA_MODEL.md#3-need-accounting) and §6):
 
 | Function | Guard | Task | Stock delta | Need delta |
 |---|---|---|---|---|

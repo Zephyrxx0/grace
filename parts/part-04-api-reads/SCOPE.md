@@ -41,7 +41,7 @@ export type HttpResponse = { statusCode: number; headers: Record<string,string>;
 ```
 
 - `ok(data, meta)` → `200` `{"data": ..., "meta": {"asOf": now, "revision": meta.revision}}`, `content-type: application/json`. Allow `statusCode` override (201 for `POST /v1/plans`; 204 for logout with empty body).
-- Error mapping table (exact from [API_SPECIFICATION](../../API_SPECIFICATION.md#error-codes)):
+- Error mapping table (exact from [API_SPECIFICATION](../../docs/API_SPECIFICATION.md#error-codes)):
 
   | Code | HTTP |
   |---|---|

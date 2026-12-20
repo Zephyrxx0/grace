@@ -49,7 +49,7 @@ Create / verify:
    ```
 3. Root `package.json` (private, `"packageManager": "pnpm@<current>"`):
    - scripts added incrementally: `test` = `pnpm -r --if-present test`; `typecheck` = `pnpm -r --if-present typecheck`; `build` = build api then web; `dev:web` = `pnpm --filter @grace/web dev`; `dev:api` added in part 04; `test:integration` added in part 03; `seed:local` / `reset:local` / `seed:demo` added in part 03.
-   - Later `local` scripts that need env load from `apps/api/.env` using Node's flag: `node --env-file-if-exists=apps/api/.env --import tsx <script>`. (`seed:demo` must **not** load `.env`; see Part 03/10.)
+   - Later `local` scripts that need env load from `apps/api/.env` using Node's flag: `node --env-file-if-exists=apps/api/.env --import tsx <script>`. (`seed:demo` must **not** load `.env`; see Parts 03/13.)
 4. `tsconfig.base.json`:
    ```json
    {

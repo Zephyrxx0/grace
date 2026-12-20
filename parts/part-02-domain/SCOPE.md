@@ -62,7 +62,7 @@ Part 01 (workspace, Vitest, typecheck).
   - `applyResolve(task, need, stock, outcome, now)` → requires `PARTIALLY_RECEIVED`, `remainingExpected === false`, `unresolvedQty > 0`; task `unresolvedQty = 0`, `remainingExpected = null`, `resolvedAt = now` (state stays `PARTIALLY_RECEIVED`); stock `inTransit -= u` plus `available += u` (RETURNED) / `lost += u` (LOST) / `delivered += u` (DELIVERED); need `delivered += u` only for DELIVERED.
   - `assertConservation(stock)` → throws if any bucket < 0 or `receivedTotal !== available + reserved + inTransit + delivered + lost`.
   - Each `apply*` returns new objects + an effect descriptor `{stockDelta, needDelta, movementBucketDeltas}` for the repo layer.
-- `src/allocator.ts` — `proposeAllocation(input): AllocationProposal` per [ALLOCATION_ENGINE](../../ALLOCATION_ENGINE.md):
+- `src/allocator.ts` — `proposeAllocation(input): AllocationProposal` per [ALLOCATION_ENGINE](../../docs/ALLOCATION_ENGINE.md):
   - Input: `{ skuFilter?, bundleCapacity, points[{id, order}], shelters[{id, order}], distances, stocks[{pointId, sku, available}], needs[{shelterId, sku, requested, delivered, committed, urgent}] }`.
   - Process SKUs independently in ascending SKU order (filtered by `skuFilter`). Process only SKUs that have at least one input need row; a SKU with no needs is omitted from `skus`/`metricsBySku` (see ALLOCATION_ENGINE §7).
   - Exclude needs with `actionable = 0`: reason `NO_ACTIONABLE_NEED` (covers `requested = 0` and already-covered), or `OVER_COMMITTED` when `requested < delivered + committed`.

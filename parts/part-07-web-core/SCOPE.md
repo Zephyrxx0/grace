@@ -92,7 +92,7 @@ export function usePoll<T>(fetcher: (token: string) => Promise<T>, deps: unknown
 
 ### Coordinator board (`/board`) — sections in this part
 
-Use `usePoll` on `GET /v1/board` with the coordinator token. Page order and layout follow [UI_UX](../../UI_UX.md) §3 wireframe (proposal & tasks blocks are placeholders "Proposal section loads in Part 08"/"Tasks section loads in Part 08" until Part 08).
+Use `usePoll` on `GET /v1/board` with the coordinator token. Page order and layout follow [UI_UX](../../docs/UI_UX.md) §3 wireframe (proposal & tasks blocks are placeholders "Proposal section loads in Part 08"/"Tasks section loads in Part 08" until Part 08).
 
 1. **AppShell header** — "Grace · Winter Blanket Run · rev N · updated HH:MM:SS" (local time of `asOf`), persona badge, "Sign out" (clears session → `/`), `DemoBanner` below.
 2. **MetricStrip** — one row per SKU from `summaryBySku`: `available`, `reserved`, `in transit`, `delivered`, `requested`, `committed`, `unmet` (= `actionable`), and coverage % (from `minCoveragePermille`; `—` if null). Never combine SKUs. Labels spelled out; no color-only meaning.
@@ -122,7 +122,7 @@ Use `usePoll` on `GET /v1/board` with the coordinator token. Page order and layo
 - `pnpm --filter @grace/web build` produces `out/` with `/`, `/board`, `/shelter`, `/tasks`.
 - `pnpm --filter @grace/web typecheck` passes.
 - Manual (local API + web):
-  - `/` lists 6 personas; sign in as coordinator → `/board` shows fixture numbers (available 120/30, requested 300/35, unmet 300/35, 3 shelters, 2 points, empty activity).
+  - `/` lists 6 personas; sign in as coordinator → `/board` shows fixture numbers (available 120/30, requested 300/35, unmet 300/35, 3 shelters, 2 points, and the four synthetic opening stock movements once Part 10 is complete).
   - Receive 20 blankets at North Depot → summary available 140, stock row updated, activity row `RECEIVE_STOCK`, revision 2.
   - Double-click submit / retry after network error doesn't double-receive (requestId reuse + server duplicate check).
   - Edit Oak blanket requested 100→90 → actionable 90, revision 3, notice shows 100→90; over-committed case (after Part 06 data exists) shows the over-committed message.

@@ -48,8 +48,8 @@ That is the whole MVP. **No** SQS, DynamoDB Streams, EventBridge Scheduler, S3, 
 
 ```text
 .
-├── docs/                     # old, superseded planning docs (reference only)
-├── docs-mvp/                 # this active documentation set
+├── docs/                     # active product and implementation documentation
+├── parts/                    # ordered build scopes and execution plans
 ├── apps/
 │   ├── web/                  # Next.js App Router UI
 │   └── api/                  # Lambda handlers, DynamoDB repository, auth

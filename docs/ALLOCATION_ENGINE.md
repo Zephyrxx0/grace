@@ -116,7 +116,7 @@ type AllocationProposal = {
 
 Explanations are generated in the pure domain layer from the computed allocation and fixed reason codes. No LLM. Each shelter/sku sentence must be true for the actual result.
 
-> **Authoritative templates:** the exact templates and cause-clause wording live in `packages/domain/src/explain.ts` and are specified in [Part 02 — SCOPE](parts/part-02-domain/SCOPE.md#packagesdomain). The example strings below are illustrative only; never copy them as hardcoded fixture output. `perShelter[].explanation` is the only explanation field on a plan (there is no separate top-level `explanation`).
+> **Authoritative templates:** the exact templates and cause-clause wording live in `packages/domain/src/explain.ts` and are specified in [Part 02 — SCOPE](../parts/part-02-domain/SCOPE.md#packagesdomain). The example strings below are illustrative only; never copy them as hardcoded fixture output. `perShelter[].explanation` is the only explanation field on a plan (there is no separate top-level `explanation`).
 
 Reason codes (subset as applicable):
 - `URGENT_FIRST` — served from urgent group before standard needs.

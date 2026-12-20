@@ -81,7 +81,7 @@ Never show a mock as live AWS. Never include tokens, account IDs, or real person
 
 ## 5. README / submission checklist
 
-- [ ] Public repository with this `docs-mvp/` folder and code.
+- [ ] Public repository with this `docs/` folder, `parts/` build plans, and code.
 - [ ] README: quickstart, actual shipped features (and what is not built), AWS services used, setup/env vars, seed/reset steps, demo link, limitations, synthetic-data warning, AI coding tools disclosed.
 - [ ] Demo video ≤ 3 minutes, recorded against the frozen deployed build.
 - [ ] No credentials, `.env`, tokens, account IDs, or PII in repo.

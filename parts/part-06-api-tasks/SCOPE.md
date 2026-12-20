@@ -104,5 +104,5 @@ Fixture → generate all-SKU plan → approve (rev 2) → vol-1 claims Oak blank
 
 ## Handoff to Parts 07–09
 
-- All endpoints in [API_SPECIFICATION](../../API_SPECIFICATION.md) are live locally at `http://localhost:4000` with envelopes and error codes as documented.
+- All endpoints in [API_SPECIFICATION](../../docs/API_SPECIFICATION.md) are live locally at `http://localhost:4000` with envelopes and error codes as documented.
 - `GET /v1/board` returns everything the coordinator board needs; `GET /v1/shelter` and `GET /v1/volunteer/tasks` drive the mobile views.

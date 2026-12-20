@@ -1,7 +1,7 @@
 # Grace — Blanket Run MVP Documentation
 
 > **Active build baseline · 20 December 2026**  
-> This folder is the clean, trimmed documentation set for the hackathon MVP. It supersedes the older specs in [`../docs/`](../docs/) for all implementation work. The older docs remain as reference for deferred features only.
+> This folder is the active documentation set for the hackathon MVP. Build plans live in [`../parts/`](../parts/).
 
 ## The product in one paragraph
 
@@ -23,7 +23,7 @@ A seeded volunteer group has donated blankets and jackets at collection points a
 | [TESTING.md](TESTING.md) | Invariants, critical concurrency/transition tests, acceptance checklist |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Build order, fallback cuts, definition of done |
 | [DEMO.md](DEMO.md) | Seeded fixture, three-minute demo script, evidence checklist |
-| [parts/README.md](parts/README.md) | **Build parts** — 10 ordered, buildable parts (`part-01-foundation` … `part-10-deploy-demo`), each with `SCOPE.md` + `PLAN.md` |
+| [../parts/README.md](../parts/README.md) | **Build parts** — 13 ordered, buildable parts (`part-01-foundation` … `part-13-deploy-demo`), each with `SCOPE.md` + `PLAN.md` |
 
 ## MVP at a glance
 

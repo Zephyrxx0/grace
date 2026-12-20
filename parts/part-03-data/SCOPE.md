@@ -4,7 +4,7 @@
 
 ## Goal
 
-A single-table DynamoDB repository in `apps/api` that implements every read and every state-changing command from [DATA_MODEL](../../DATA_MODEL.md) with conditional writes and atomic transactions — proven against DynamoDB Local, including concurrency and conservation. Plus deterministic seed/reset scripts.
+A single-table DynamoDB repository in `apps/api` that implements every read and every state-changing command from [DATA_MODEL](../../docs/DATA_MODEL.md) with conditional writes and atomic transactions — proven against DynamoDB Local, including concurrency and conservation. Plus deterministic seed/reset scripts.
 
 ## Depends on
 
@@ -119,7 +119,7 @@ Wrong role / ownership → `AppError('FORBIDDEN')`; missing entity → `AppError
 ### Seed and reset scripts
 
 - `scripts/lib/env.ts`: read `APP_ENV` (default `local`); if `APP_ENV === 'production'` print error and exit 1. Require `TABLE_NAME`. If `APP_ENV === 'demo'` and `DYNAMODB_ENDPOINT` is set → error ("DYNAMODB_ENDPOINT is not allowed with APP_ENV=demo") so a local `.env` can never redirect a demo seed; local runs require `DYNAMODB_ENDPOINT` for the create-table path.
-- `scripts/seed.ts`: if local (`DYNAMODB_ENDPOINT` set) → `ensureTable` creates `TABLE_NAME` if missing; if demo (no endpoint) → verify table exists via `DescribeTable` (deployed table), error if missing. Seed items (BatchWriteItem in chunks ≤ 25, retry unprocessed): meta, 2 points, 3 shelters, 4 stock rows, 5 needs = 15 items. Idempotent: Put overwrites. Updated items use `updatedAt` = script run time (ISO), version 1.
+- `scripts/seed.ts`: if local (`DYNAMODB_ENDPOINT` set) → `ensureTable` creates `TABLE_NAME` if missing; if demo (no endpoint) → verify table exists via `DescribeTable` (deployed table), error if missing. Seed items (BatchWriteItem in chunks ≤ 25, retry unprocessed): meta, 2 points, 3 shelters, 4 stock rows, 5 needs, plus 4 descriptive opening stock movements = 19 items. Opening movements do not alter stock or revision. Idempotent: Put overwrites stable fixture IDs. Seed timestamps are deterministic relative to script run time (ISO), versions 1.
 - `scripts/reset.ts`: local-only (requires `DYNAMODB_ENDPOINT`; refuses `APP_ENV=production` and `APP_ENV=demo`); query campaign partition, batch-delete all items (chunks ≤ 25), then seed. Deletes **only** `PK = CAMPAIGN#winter-demo`. Never exposed as an API route, never run against the deployed demo table.
 - Integration test helper creates/resets table `grace-test` (not `grace`) so the dev seed stays usable.
 
@@ -161,7 +161,7 @@ Wrong role / ownership → `AppError('FORBIDDEN')`; missing entity → `AppError
 
 ## Exit checklist
 
-- [ ] `docker compose up -d dynamodb` then `pnpm seed:local` seeds 15 items; `pnpm reset:local` works and deletes only the campaign prefix.
+- [ ] `docker compose up -d dynamodb` then `pnpm seed:local` seeds 19 items; `pnpm reset:local` works and deletes only the campaign prefix.
 - [ ] `pnpm test:integration` passes all tests above (T01–T19, T24, views smoke).
 - [ ] Conservation invariant asserted after every test command.
 - [ ] `scripts/*` refuse to run when `APP_ENV=production`.

@@ -36,7 +36,7 @@
      resolve: (taskId: string, outcome: string) => `move-${taskId}-resolve-${outcome.toLowerCase()}`,
    };
    ```
-5. `items.ts`: item interfaces exactly as in [DATA_MODEL](../../DATA_MODEL.md#4-entity-table) plus mappers `stockItemToRow`, `needItemToView`, `taskItemToView`, `planItemToPlan`, `movementItemToView`. Keep `PK`/`SK` out of API DTOs.
+5. `items.ts`: item interfaces exactly as in [DATA_MODEL](../../docs/DATA_MODEL.md#4-entity-table) plus mappers `stockItemToRow`, `needItemToView`, `taskItemToView`, `planItemToPlan`, `movementItemToView`. Keep `PK`/`SK` out of API DTOs.
    - Task `remainingExpected` stored as boolean or `null` (DynamoDB fine with null).
    - Plan stores `policy: 'URGENT_THEN_FAIR'`, `scope` (e.g. `{sku?: string}`), `skus`, `transfers`, `bundles`, `perShelter`, `metricsBySku`, `warnings`, `inputRevision`, `status`, `version`, `createdAt`, `createdBy`.
    - Movement stores `shelterId` whenever the event belongs to a task (derive from task/plan bundle).
@@ -112,7 +112,7 @@ Failure classifier as in SCOPE.
 - Return `{task, revision}` where `revision` is the campaign meta revision read for this call (claim itself does not bump it).
 
 ### 3.6 pickupTask / cancelTask / resolveTask
-Follow the transaction lists in [DATA_MODEL](../../DATA_MODEL.md#6-transaction-recipes) §6.6, §6.8, §6.9 using `applyPickup` / `applyCancel` / `applyResolve` outputs for new values and bucket deltas.
+Follow the transaction lists in [DATA_MODEL](../../docs/DATA_MODEL.md#6-transaction-recipes) §6.6, §6.8, §6.9 using `applyPickup` / `applyCancel` / `applyResolve` outputs for new values and bucket deltas.
 - All include META `revision + 1` (condition attribute_exists).
 - Movement `attribute_not_exists(PK)`.
 - Stock/need update conditions include row `version = :rowV` and lower-bound checks (`reserved >= :q`, `committed >= :q`, `inTransit >= :u`, `committed >= :committedReduction`).

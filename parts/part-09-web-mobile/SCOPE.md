@@ -1,6 +1,6 @@
 # Part 09 — Web: Shelter & Volunteer Mobile Flows
 
-[← Parts index](../README.md) · Prev: [Part 08](../part-08-web-planning/SCOPE.md) · Next: [Part 10](../part-10-deploy-demo/SCOPE.md)
+[← Parts index](../README.md) · Prev: [Part 08](../part-08-web-planning/SCOPE.md) · Next: [Part 10](../part-10-lived-in/SCOPE.md)
 
 ## Goal
 
@@ -16,7 +16,7 @@ Part 07 (app shell, session, api client, polling, dialogs), Part 06 (task endpoi
 
 - Guard: requires session role `SHELTER`; else redirect `/`.
 - Poll `GET /v1/shelter` every 7s + on focus (reuse `usePoll`). `data`: `{shelter:{shelterId,name}, needs: NeedView[], tasks: TaskView[], explanation: {planId, effectiveStatus, inputRevision, stale, rows} | null, revision}`.
-- Layout (single column; mobile-first; matches [UI_UX](../../UI_UX.md) §4 wireframe):
+- Layout (single column; mobile-first; matches [UI_UX](../../docs/UI_UX.md) §4 wireframe):
   1. Header (from `AppShell` or a compact variant): `SYNTHETIC DEMO`, shelter name, `rev N`, `updated HH:MM`, persona, Sign out.
   2. **Needs** cards, one per own need: SKU label; `Requested` number input + `Urgent` checkbox + **Save** button (`EditNeedForm` inline per card, not a dialog — matches mobile spec); status line `delivered D · committed C · actionable A` + `over-committed` badge when `overCommitted`. Save sends `PATCH /v1/needs/{needId}` with `{requested, urgent, expectedVersion}`. Disable inputs while saving. On success: refresh, show notice with impact (`Actionable X → Y`, and if overCommitted the warning text). On `VERSION_CONFLICT`: refresh, banner "Your need changed elsewhere. Refreshed — review before saving." On other errors inline.
      - Over-committed copy: "You asked for less than what is already promised. The coordinator must review cancellations; nothing was removed automatically."
@@ -44,7 +44,7 @@ Part 07 (app shell, session, api client, polling, dialogs), Part 06 (task endpoi
 
 - Guard: requires session role `VOLUNTEER`; else redirect `/`.
 - Poll `GET /v1/volunteer/tasks` every 7s + on focus. `data`: `{open: VolunteerTaskView[], mine: VolunteerTaskView[]}` where `VolunteerTaskView` = task fields + `distanceKm`.
-- Layout (single column mobile-first; matches [UI_UX](../../UI_UX.md) §5 wireframe):
+- Layout (single column mobile-first; matches [UI_UX](../../docs/UI_UX.md) §5 wireframe):
   1. Header: synthetic banner, volunteer name, rev, Sign out.
   2. **Available bundles** — cards for each `open` task: `{pointName} → {shelterName} · {quantity} {sku} · {distanceKm} km` (if distanceKm not null; label "est. one-way"). **Claim** button per card; disabled while that claim is pending ("Claiming…") and while any claim pending. Call `POST /v1/tasks/{taskId}/claim {expectedVersion: task.version}`.
      - Success: refresh (task moves to `mine`, disappears from `open`); notice "Bundle claimed — pick it up and confirm pickup."
