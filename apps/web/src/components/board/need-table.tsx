@@ -19,9 +19,10 @@ function Flags({ need }: { need: NeedView }) {
 type Props = {
   shelters: BoardResponse['shelters'];
   onEdit: (need: NeedView, shelterName: string) => void;
+  changedIds?: ReadonlySet<string>;
 };
 
-export function NeedTable({ shelters, onEdit }: Props) {
+export function NeedTable({ shelters, onEdit, changedIds }: Props) {
   const rows = shelters.flatMap((s) => s.needs.map((need) => ({ need, shelterName: s.name })));
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
@@ -40,7 +41,7 @@ export function NeedTable({ shelters, onEdit }: Props) {
         </TableHeader>
         <TableBody>
           {rows.map(({ need, shelterName }) => (
-            <TableRow key={need.needId}>
+            <TableRow key={need.needId} data-changed={changedIds?.has(need.needId) ? 'true' : undefined} className={changedIds?.has(need.needId) ? 'row-changed' : undefined}>
               <TableCell className="font-medium">{shelterName}</TableCell>
               <TableCell>{skuLabel(need.sku)}</TableCell>
               <TableCell className={NUM}>{need.requested}</TableCell>

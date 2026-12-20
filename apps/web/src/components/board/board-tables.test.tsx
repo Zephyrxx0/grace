@@ -69,3 +69,35 @@ describe('ActivityTable', () => {
     expect(screen.getByText('Ada')).toBeInTheDocument();
   });
 });
+
+describe('changedIds', () => {
+  const stockRow = (sku: string) => ({ sku, available: 1, reserved: 0, inTransit: 0, delivered: 0, lost: 0, receivedTotal: 0, version: 1 });
+  const expectMarked = (changed: HTMLElement, other: HTMLElement) => {
+    expect(changed).toHaveAttribute('data-changed', 'true');
+    expect(changed).toHaveClass('row-changed');
+    expect(other).not.toHaveAttribute('data-changed');
+    expect(other).not.toHaveClass('row-changed');
+  };
+
+  it('marks changed stock rows by pointId:sku', () => {
+    const points = [{ pointId: 'p1', name: 'North Depot', order: 1, stock: [stockRow('blanket'), stockRow('jacket')] }];
+    render(<StockTable points={points} changedIds={new Set(['p1:jacket'])} />);
+    expectMarked(screen.getByText('Jackets').closest('tr')!, screen.getByText('Blankets').closest('tr')!);
+  });
+
+  it('marks changed need rows by needId', () => {
+    const shelters = [{ shelterId: 'shelter-a', name: 'Oak Shelter', order: 1, needs: [need, { ...need, needId: 'n2', sku: 'jacket' }] }];
+    render(<NeedTable shelters={shelters} onEdit={vi.fn()} changedIds={new Set(['n2'])} />);
+    expectMarked(screen.getByText('Jackets').closest('tr')!, screen.getByText('Blankets').closest('tr')!);
+  });
+
+  it('marks changed activity rows by movementId', () => {
+    render(<ActivityTable movements={[move, { ...move, movementId: 'm2', actorName: 'Bob' }]} changedIds={new Set(['m2'])} />);
+    expectMarked(screen.getByText('Bob').closest('tr')!, screen.getByText('Ada').closest('tr')!);
+  });
+
+  it('marks nothing when changedIds is omitted', () => {
+    render(<ActivityTable movements={[move]} />);
+    expect(screen.getByText('Ada').closest('tr')).not.toHaveAttribute('data-changed');
+  });
+});

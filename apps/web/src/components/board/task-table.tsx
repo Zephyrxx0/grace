@@ -29,7 +29,7 @@ const custody = (t: TaskView) =>
 
 type Open = { kind: 'cancel' | 'resolve'; task: TaskView } | null;
 
-export function TaskTable({ tasks, ctx }: { tasks: TaskView[]; ctx: ActionContext }) {
+export function TaskTable({ tasks, ctx, changedIds }: { tasks: TaskView[]; ctx: ActionContext; changedIds?: ReadonlySet<string> }) {
   const [open, setOpen] = useState<Open>(null);
   if (tasks.length === 0) return <EmptyState title="No bundles yet" body="Approve a proposal to create pickup tasks." />;
   const disabled = ctx.busy !== null;
@@ -47,7 +47,7 @@ export function TaskTable({ tasks, ctx }: { tasks: TaskView[]; ctx: ActionContex
         </TableHeader>
         <TableBody>
           {tasks.map((t) => (
-            <TableRow key={t.taskId}>
+            <TableRow key={t.taskId} data-changed={changedIds?.has(t.taskId) ? 'true' : undefined} className={changedIds?.has(t.taskId) ? 'row-changed' : undefined}>
               <TableCell title={t.taskId}>{`#${t.index}`}</TableCell>
               <TableCell className="font-medium">{`${ctx.names.point(t.pointId)} → ${ctx.names.shelter(t.shelterId)}`}</TableCell>
               <TableCell>{skuLabel(t.sku)}</TableCell>

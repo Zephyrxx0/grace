@@ -7,7 +7,7 @@ import { skuLabel } from '@/lib/format';
 const NUM = 'text-right tabular-nums';
 const COLUMNS = ['Available', 'Reserved', 'In transit', 'Delivered', 'Lost'];
 
-export function StockTable({ points }: { points: BoardResponse['points'] }) {
+export function StockTable({ points, changedIds }: { points: BoardResponse['points']; changedIds?: ReadonlySet<string> }) {
   return (
     <div className="grid gap-4 xl:grid-cols-2">
       {points.map((p) => (
@@ -28,7 +28,7 @@ export function StockTable({ points }: { points: BoardResponse['points'] }) {
                 </TableHeader>
                 <TableBody>
                   {p.stock.map((s) => (
-                    <TableRow key={s.sku}>
+                    <TableRow key={s.sku} data-changed={changedIds?.has(`${p.pointId}:${s.sku}`) ? 'true' : undefined} className={changedIds?.has(`${p.pointId}:${s.sku}`) ? 'row-changed' : undefined}>
                       <TableCell className="font-medium">{skuLabel(s.sku)}</TableCell>
                       {[s.available, s.reserved, s.inTransit, s.delivered, s.lost].map((n, i) => (
                         <TableCell key={COLUMNS[i]} className={NUM}>{n}</TableCell>

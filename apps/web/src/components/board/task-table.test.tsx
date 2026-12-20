@@ -71,4 +71,15 @@ describe('TaskTable', () => {
     expect(await screen.findByRole('dialog', { name: 'Resolve bundle #2' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Cancel bundle #1' })).not.toBeInTheDocument();
   });
+
+  it('marks changed rows by taskId only', () => {
+    const tasks = [mk({}), mk({ taskId: 'task-def', index: 2 })];
+    render(<TaskTable tasks={tasks} ctx={makeCtx()} changedIds={new Set(['task-def'])} />);
+    const changed = screen.getByText('#2').closest('tr')!;
+    const other = screen.getByText('#1').closest('tr')!;
+    expect(changed).toHaveAttribute('data-changed', 'true');
+    expect(changed).toHaveClass('row-changed');
+    expect(other).not.toHaveAttribute('data-changed');
+    expect(other).not.toHaveClass('row-changed');
+  });
 });
