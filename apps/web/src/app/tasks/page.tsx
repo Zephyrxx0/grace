@@ -1,5 +1,5 @@
-import { RolePlaceholder } from '@/components/layout/role-placeholder';
+import { VolunteerView } from '@/components/volunteer/volunteer-view';
 
-export default function Page() {
-  return <RolePlaceholder role="VOLUNTEER" title="Volunteer tasks" />;
+export default function TasksPage() {
+  return <VolunteerView />;
 }

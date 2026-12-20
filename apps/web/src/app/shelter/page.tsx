@@ -1,5 +1,5 @@
-import { RolePlaceholder } from '@/components/layout/role-placeholder';
+import { ShelterView } from '@/components/shelter/shelter-view';
 
-export default function Page() {
-  return <RolePlaceholder role="SHELTER" title="Shelter" />;
+export default function ShelterPage() {
+  return <ShelterView />;
 }
