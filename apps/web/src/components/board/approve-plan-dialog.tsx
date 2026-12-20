@@ -8,7 +8,7 @@ import { approvePlan, type ApiError } from '@/lib/api';
 import { currentRevisionOf, isApiError } from '@/lib/errors';
 import type { ActionContext } from './action-context';
 import { BundleList } from './plan-bundles';
-import { useDialogSubmit } from './use-dialog-submit';
+import { useSubmit } from '@/lib/use-submit';
 
 export type ApprovePlanDialogProps = {
   draft: PlanView;
@@ -20,7 +20,7 @@ export type ApprovePlanDialogProps = {
 
 /** Parent renders this only while open, so every opening starts clean. */
 export function ApprovePlanDialog({ draft, revision, ctx, onClose, onRegenerate }: ApprovePlanDialogProps) {
-  const { pending, error, run } = useDialogSubmit();
+  const { pending, error, run } = useSubmit();
   const n = draft.bundles.length;
 
   // Closes, re-reads the board, then reports the conflict. Returns true = handled.

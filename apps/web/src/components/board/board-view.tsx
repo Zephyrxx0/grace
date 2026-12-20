@@ -21,7 +21,8 @@ import { ProposalPanel } from './proposal-panel';
 import { ReceiveStockDialog } from './receive-stock-dialog';
 import { StockTable } from './stock-table';
 import { TaskTable } from './task-table';
-import { useActionContext, useNotice } from './use-board-actions';
+import { useNotice } from '@/components/common/use-notice';
+import { useActionContext } from './use-board-actions';
 
 function BoardContent({ session }: { session: Session }) {
   const { token, persona } = session;

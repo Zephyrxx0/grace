@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { receiveStock } from '@/lib/api';
 import { SKU_LABEL, SKU_SINGULAR, skuLabel } from '@/lib/format';
-import { useDialogSubmit } from './use-dialog-submit';
+import { useSubmit } from '@/lib/use-submit';
 
 type Point = { pointId: string; name: string };
 
@@ -48,7 +48,7 @@ function ReceiveStockForm({ open, onOpenChange, points, token, onDone, onConflic
   const [qtyError, setQtyError] = useState<string | null>(null);
   // Reused across retries of this opening; a replay is rejected by the server as DUPLICATE_REQUEST.
   const [requestId] = useState(() => crypto.randomUUID());
-  const { pending, error, run } = useDialogSubmit();
+  const { pending, error, run } = useSubmit();
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

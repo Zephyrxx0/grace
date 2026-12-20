@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { patchNeed } from '@/lib/api';
 import { skuLabel } from '@/lib/format';
-import { useDialogSubmit } from './use-dialog-submit';
+import { useSubmit } from '@/lib/use-submit';
 
 export type EditNeedDialogProps = {
   need: NeedView | null;
@@ -49,7 +49,7 @@ function EditNeedForm({ need, shelterName, token, onClose, onDone, onConflict }:
   const [requested, setRequested] = useState(String(need.requested));
   const [urgent, setUrgent] = useState(need.urgent);
   const [reqError, setReqError] = useState<string | null>(null);
-  const { pending, error, run } = useDialogSubmit();
+  const { pending, error, run } = useSubmit();
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
