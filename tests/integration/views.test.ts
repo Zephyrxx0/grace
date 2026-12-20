@@ -15,6 +15,7 @@ describe('views smoke', () => {
       ['jacket', 30, 35],
     ]);
     expect(board.plans).toEqual({ latestDraft: null, latestApproved: null });
+    expect(board.activity).toHaveLength(4);
   });
 
   it('derives DRAFT then STALE from the revision', async () => {

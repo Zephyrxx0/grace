@@ -62,7 +62,37 @@ describe('GET /v1/board', () => {
     ]);
     expect(data.plans).toEqual({ latestDraft: null, latestApproved: null });
     expect(data.tasks).toEqual([]);
-    expect(data.activity).toEqual([]);
+    expect(data.activity).toHaveLength(4);
+    expect(data.activity.every((m: { type: string }) => m.type === 'RECEIVE_STOCK')).toBe(true);
+  });
+});
+
+describe('opening stock ledger', () => {
+  it('shows four descriptive opening movements older than the board time', async () => {
+    const body = bodyOf(await call('GET', '/v1/board', { token: await tokenFor('coordinator') }));
+    const { activity, summaryBySku } = body.data;
+    const seededAt = (await repo.getMeta())!.updatedAt;
+    expect(activity).toHaveLength(4);
+    for (const m of activity) {
+      expect(m).toMatchObject({ type: 'RECEIVE_STOCK', actorId: 'coordinator', actorRole: 'COORDINATOR', actorName: 'Maya (Coordinator)' });
+      expect(m.note).toMatch(/opening stock/i);
+      expect(m.bucketDeltas.available).toBe(m.quantity);
+      expect(m.bucketDeltas.available).toBeGreaterThan(0);
+      expect(m.bucketDeltas.reserved + m.bucketDeltas.inTransit + m.bucketDeltas.delivered + m.bucketDeltas.lost).toBe(0);
+      expect(m.occurredAt < seededAt).toBe(true);
+    }
+    const times = activity.map((m: { occurredAt: string }) => m.occurredAt);
+    expect(times).toEqual([...times].sort().reverse());
+    expect(new Set(times).size).toBe(4);
+    expect(summaryBySku[0]).toMatchObject({ sku: 'blanket', available: 120, requested: 300 });
+  });
+
+  it('does not change stock, revision or summaries', async () => {
+    const meta = await repo.getMeta();
+    expect(meta?.revision).toBe(1);
+    const c = await repo.loadCampaign();
+    expect(c.stocks.map((s) => s.available)).toEqual([80, 18, 40, 12]);
+    expect(c.stocks.every((s) => s.receivedTotal === s.available)).toBe(true);
   });
 });
 
