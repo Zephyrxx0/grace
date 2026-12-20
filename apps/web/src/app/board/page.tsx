@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/layout/page-placeholder';
+import { BoardView } from '@/components/board/board-view';
 
-export default function Page() {
-  return <PagePlaceholder title="Coordinator board" />;
+export default function BoardPage() {
+  return <BoardView />;
 }
