@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { TaskView } from '@grace/contracts';
+import type { NeedView, TaskView } from '@grace/contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReceiveForm } from './receive-form';
 
@@ -18,9 +18,14 @@ const task: TaskView = {
 };
 const reply = (over: Partial<TaskView>) => ({ data: { task: { ...task, ...over }, revision: 2 } }) as never;
 
-function setup(t: TaskView = task) {
+const needV: NeedView = {
+  needId: 's__blanket', shelterId: 's', sku: 'blanket', requested: 100, delivered: 0, committed: 40, actionable: 60,
+  urgent: false, overCommitted: false, version: 1, updatedAt: '2025-01-01T00:00:00Z',
+};
+
+function setup(t: TaskView = task, need?: NeedView) {
   const actions = { token: 't', refresh: vi.fn(async () => {}), notify: vi.fn() };
-  render(<ReceiveForm task={t} actions={actions} />);
+  render(<ReceiveForm task={t} actions={actions} need={need} />);
   return { actions, user: userEvent.setup() };
 }
 const confirm = () => screen.getByRole('button', { name: 'Confirm receipt' });
@@ -107,5 +112,87 @@ describe('ReceiveForm', () => {
     await user.click(confirm());
     expect(screen.getByText('Enter a whole number from 0 to 40.')).toBeInTheDocument();
     expect(mock).not.toHaveBeenCalled();
+  });
+
+  describe('estimate', () => {
+    const enter = async (user: ReturnType<typeof userEvent.setup>, v: string) => {
+      const input = screen.getByLabelText('Received quantity of 40');
+      await user.clear(input);
+      if (v) await user.type(input, v);
+    };
+    const EST = 'Estimate — the server confirms the result';
+
+    it('shows a prompt until a choice is made', async () => {
+      const { user } = setup(task, needV);
+      expect(screen.getByText(/Enter a valid quantity and choose Yes or No/)).toBeInTheDocument();
+      expect(screen.queryByText(EST)).toBeNull();
+      await user.click(screen.getByRole('radio', { name: 'Yes' }));
+      expect(screen.getByText(EST)).toBeInTheDocument();
+      await enter(user, '41');
+      expect(screen.queryByText(EST)).toBeNull();
+      await enter(user, '');
+      expect(screen.queryByText(EST)).toBeNull();
+    });
+
+    it('35/40 Yes', async () => {
+      const { user } = setup(task, needV);
+      await enter(user, '35');
+      await user.click(screen.getByRole('radio', { name: 'Yes' }));
+      expect(screen.getByText('delivered +35')).toBeInTheDocument();
+      expect(screen.getByText('5 still expected and stays committed')).toBeInTheDocument();
+      expect(screen.getByText('commitment released 35')).toBeInTheDocument();
+      expect(screen.getByText('unmet need after: 60')).toBeInTheDocument();
+    });
+
+    it('35/40 No', async () => {
+      const { user } = setup(task, needV);
+      await enter(user, '35');
+      await user.click(screen.getByRole('radio', { name: 'No' }));
+      expect(screen.getByText('5 become unresolved custody — your unmet need reopens for 5')).toBeInTheDocument();
+      expect(screen.getByText('commitment released 40')).toBeInTheDocument();
+      expect(screen.getByText('unmet need after: 65')).toBeInTheDocument();
+    });
+
+    it.each(['Yes', 'No'])('40/40 %s omits the remainder line', async (c) => {
+      const { user } = setup(task, needV);
+      await user.click(screen.getByRole('radio', { name: c }));
+      expect(screen.getByText('delivered +40')).toBeInTheDocument();
+      expect(screen.queryByText(/still expected and stays|become unresolved custody/)).toBeNull();
+      expect(screen.getByText('unmet need after: 60')).toBeInTheDocument();
+    });
+
+    it('0 received No reopens everything', async () => {
+      const { user } = setup(task, needV);
+      await enter(user, '0');
+      await user.click(screen.getByRole('radio', { name: 'No' }));
+      expect(screen.getByText('delivered +0')).toBeInTheDocument();
+      expect(screen.getByText('40 become unresolved custody — your unmet need reopens for 40')).toBeInTheDocument();
+      expect(screen.getByText('unmet need after: 100')).toBeInTheDocument();
+    });
+
+    it('0 received Yes keeps all committed', async () => {
+      const { user } = setup(task, needV);
+      await enter(user, '0');
+      await user.click(screen.getByRole('radio', { name: 'Yes' }));
+      expect(screen.getByText('40 still expected and stays committed')).toBeInTheDocument();
+      expect(screen.getByText('unmet need after: 60')).toBeInTheDocument();
+    });
+
+    it('prior partial task uses outstanding', async () => {
+      const t = { ...task, receivedQty: 20, state: 'PARTIALLY_RECEIVED', remainingExpected: true } as TaskView;
+      const { user } = setup(t, { ...needV, delivered: 20, committed: 20 });
+      await enter(user, '15');
+      await user.click(screen.getByRole('radio', { name: 'No' }));
+      expect(screen.getByText('5 become unresolved custody — your unmet need reopens for 5')).toBeInTheDocument();
+      expect(screen.getByText('commitment released 20')).toBeInTheDocument();
+      expect(screen.getByText('unmet need after: 65')).toBeInTheDocument();
+    });
+
+    it('shows no projection without need', async () => {
+      const { user } = setup();
+      await user.click(screen.getByRole('radio', { name: 'Yes' }));
+      expect(screen.queryByText(EST)).toBeNull();
+      expect(screen.queryByText(/Enter a valid quantity and choose/)).toBeNull();
+    });
   });
 });

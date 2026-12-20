@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import type { TaskView } from '@grace/contracts';
+import userEvent from '@testing-library/user-event';
+import type { NeedView, TaskView } from '@grace/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { ShelterTaskCard } from './shelter-task-card';
 
@@ -64,5 +65,18 @@ describe('ShelterTaskCard', () => {
     show({ state: 'CANCELLED', cancelReason: 'No stock', cancelledAt: '2025-01-01T09:00:00' });
     expect(screen.getByText(/Cancelled by coordinator/)).toHaveTextContent('No stock');
     expect(screen.getByText('Cancelled 09:00:00')).toBeInTheDocument();
+  });
+
+  it('passes need through so the receive form can estimate', async () => {
+    const need: NeedView = {
+      needId: 's__blanket', shelterId: 's', sku: 'blanket', requested: 100, delivered: 0, committed: 40, actionable: 60,
+      urgent: false, overCommitted: false, version: 1, updatedAt: '2025-01-01T00:00:00Z',
+    };
+    const { rerender } = render(<ShelterTaskCard task={{ ...base, state: 'PICKED_UP' }} actions={actions} need={need} />);
+    expect(screen.getByText(/Enter a valid quantity and choose/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'No' }));
+    expect(screen.getByText('unmet need after: 60')).toBeInTheDocument();
+    rerender(<ShelterTaskCard task={{ ...base, state: 'PICKED_UP' }} actions={actions} />);
+    expect(screen.queryByText(/unmet need after/)).toBeNull();
   });
 });

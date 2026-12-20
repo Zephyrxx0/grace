@@ -50,7 +50,7 @@ function ShelterContent({ session }: { session: Session }) {
             </Section>
             <Section id="incoming" title="Incoming and recent bundles">
               {data.tasks.length === 0 && <EmptyState title="No bundles yet" body="Bundles appear here after the coordinator approves a plan." />}
-              {data.tasks.map((task) => <ShelterTaskCard key={task.taskId} task={task} actions={actions} />)}
+              {data.tasks.map((task) => <ShelterTaskCard key={task.taskId} task={task} actions={actions} need={data.needs.find((n) => n.needId === `${task.shelterId}__${task.sku}`)} />)}
             </Section>
             <Section id="why" title="Why this amount">
               <Card><CardContent><ExplanationBlock explanation={data.explanation} needs={data.needs} revision={data.revision} /></CardContent></Card>

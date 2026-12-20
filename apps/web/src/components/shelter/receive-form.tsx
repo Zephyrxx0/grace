@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { TaskView } from '@grace/contracts';
+import type { NeedView, TaskView } from '@grace/contracts';
 import type { PageActions } from '@/components/common/page-actions';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { receiveTask } from '@/lib/api';
+import { projectReceipt, type ReceiptProjection } from '@/lib/projections';
 import { useSubmit } from '@/lib/use-submit';
 
 type Choice = 'yes' | 'no' | '';
@@ -26,14 +27,35 @@ function successMessage(t: TaskView, before: TaskView): string {
   return `Receipt confirmed — ${t.receivedQty} delivered.`;
 }
 
+function Estimate({ p, choice }: { p: ReceiptProjection | null; choice: Choice }) {
+  const k = p ? (choice === 'yes' ? p.stillExpected : p.unresolvedAfter) : 0;
+  return (
+    <div aria-live="polite" className="grid gap-1 rounded-md border bg-background p-3 text-sm">
+      {!p || choice === '' ? (
+        <p className="text-xs text-muted-foreground">Enter a valid quantity and choose Yes or No to see an estimate.</p>
+      ) : (
+        <>
+          <p className="text-xs font-medium">Estimate — the server confirms the result</p>
+          <p>{`delivered +${p.delivered}`}</p>
+          {k > 0 && <p>{choice === 'yes' ? `${k} still expected and stays committed` : `${k} become unresolved custody — your unmet need reopens for ${k}`}</p>}
+          <p>{`commitment released ${p.committedReleased}`}</p>
+          <p>{`unmet need after: ${p.projectedActionable}`}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Receipt form. Mount with key `${taskId}:${version}` so requestId and inputs reset when the task changes. */
-export function ReceiveForm({ task, actions }: { task: TaskView; actions: PageActions }) {
+export function ReceiveForm({ task, actions, need }: { task: TaskView; actions: PageActions; need?: NeedView }) {
   const outstanding = task.quantity - task.receivedQty;
   const [requestId] = useState(() => crypto.randomUUID());
   const [qty, setQty] = useState(String(outstanding));
   const [choice, setChoice] = useState<Choice>('');
   const [qtyError, setQtyError] = useState<string | null>(null);
   const { pending, error, run } = useSubmit();
+  const entered = qty.trim() === '' ? NaN : Number(qty);
+  const projection = need && choice !== '' ? projectReceipt(task, need, entered, choice === 'yes') : null;
   const id = `received-${task.taskId}`;
 
   const conflict = (message: string) => {
@@ -85,6 +107,7 @@ export function ReceiveForm({ task, actions }: { task: TaskView; actions: PageAc
         </RadioGroup>
         <p className="text-xs text-muted-foreground">{choice === '' ? 'Choose Yes or No to continue.' : HELP[choice]}</p>
       </fieldset>
+      {need && <Estimate p={projection} choice={choice} />}
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       <Button type="submit" disabled={pending || choice === ''} className="min-h-11 w-full sm:w-auto">
         {pending ? 'Saving…' : 'Confirm receipt'}

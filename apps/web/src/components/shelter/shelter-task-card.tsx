@@ -1,6 +1,6 @@
 'use client';
 
-import type { TaskState, TaskView } from '@grace/contracts';
+import type { NeedView, TaskState, TaskView } from '@grace/contracts';
 import type { PageActions } from '@/components/common/page-actions';
 import { StatusBadge, type Tone } from '@/components/common/status-badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,8 +14,8 @@ const TONE: Record<TaskState, Tone> = {
 const canReceive = (t: TaskView) =>
   t.state === 'PICKED_UP' || (t.state === 'PARTIALLY_RECEIVED' && t.remainingExpected === true);
 
-function Body({ task, actions }: { task: TaskView; actions: PageActions }) {
-  if (canReceive(task)) return <ReceiveForm key={`${task.taskId}:${task.version}`} task={task} actions={actions} />;
+function Body({ task, actions, need }: { task: TaskView; actions: PageActions; need?: NeedView }) {
+  if (canReceive(task)) return <ReceiveForm key={`${task.taskId}:${task.version}`} task={task} actions={actions} need={need} />;
   switch (task.state) {
     case 'OPEN':
       return <p>Waiting for a volunteer</p>;
@@ -34,7 +34,7 @@ function Body({ task, actions }: { task: TaskView; actions: PageActions }) {
   }
 }
 
-export function ShelterTaskCard({ task, actions }: { task: TaskView; actions: PageActions }) {
+export function ShelterTaskCard({ task, actions, need }: { task: TaskView; actions: PageActions; need?: NeedView }) {
   const times: [string, string | undefined][] = [
     ['Picked up', task.pickedUpAt], ['Received', task.receivedAt], ['Cancelled', task.cancelledAt],
   ];
@@ -48,7 +48,7 @@ export function ShelterTaskCard({ task, actions }: { task: TaskView; actions: Pa
         <p className="text-xl font-semibold tracking-tight tabular-nums">{`${task.quantity} ${skuLabel(task.sku)}`}</p>
         <p className="text-muted-foreground">{`Claimed by: ${task.claimedByName ?? '—'}`}</p>
         {times.map(([label, iso]) => iso && <p key={label} className="text-xs text-muted-foreground">{`${label} ${formatTime(iso)}`}</p>)}
-        <Body task={task} actions={actions} />
+        <Body task={task} actions={actions} need={need} />
       </CardContent>
     </Card>
   );
