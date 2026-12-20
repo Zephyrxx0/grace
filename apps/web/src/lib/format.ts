@@ -10,6 +10,23 @@ export function formatTime(iso: string): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
+/** "just now", "12s ago", "3m ago", "2h ago"; `—` for an invalid date. Future times within skew read as "just now". */
+export function formatRelativeTime(iso: string, now: number): string {
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return '—';
+  const seconds = Math.floor((now - t) / 1000);
+  if (seconds < 5) return 'just now';
+  if (seconds < 60) return `${seconds}s ago`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  return `${Math.floor(seconds / 3600)}h ago`;
+}
+
+/** Localized full date and time, for tooltips. */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString();
+}
+
 export const SKU_LABEL: Record<string, string> = { blanket: 'Blankets', jacket: 'Jackets' };
 export const SKU_SINGULAR: Record<string, string> = { blanket: 'blanket', jacket: 'jacket' };
 export const skuLabel = (sku: string) => SKU_LABEL[sku] ?? sku;

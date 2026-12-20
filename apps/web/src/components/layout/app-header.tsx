@@ -6,6 +6,7 @@ import type { PublicPersona } from '@grace/contracts';
 import { Button } from '@/components/ui/button';
 import { clearSession } from '@/lib/session';
 import { Brand } from './brand';
+import { LiveFreshness } from './live-freshness';
 import { SyntheticBanner } from './synthetic-banner';
 
 type Props = {
@@ -35,7 +36,8 @@ export function AppHeader({ title, persona, revision, updatedAt }: Props) {
             <p className="truncate text-sm font-semibold">{title}</p>
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               {revision !== undefined && <span>Planning version {revision}</span>}
-              {updatedAt && <><Clock3 className="size-3" aria-hidden="true" /><span>Updated {new Date(updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></>}
+              <Clock3 className="size-3" aria-hidden="true" />
+              <LiveFreshness updatedAt={updatedAt} />
             </p>
           </div>
         </div>
@@ -50,7 +52,7 @@ export function AppHeader({ title, persona, revision, updatedAt }: Props) {
       </div>
       <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 border-t px-4 py-1 text-[11px] text-muted-foreground sm:hidden">
         <span>{ROLE_LABEL[persona.role]}{revision !== undefined && ` · Version ${revision}`}</span>
-        {updatedAt && <span>Updated {new Date(updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
+        <LiveFreshness updatedAt={updatedAt} />
       </div>
       <SyntheticBanner />
     </header>
