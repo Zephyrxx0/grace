@@ -43,13 +43,13 @@ export function MetricStrip({ summary }: { summary: SkuSummary[] }) {
         {summary.map((s) => {
           const Icon = s.sku === 'jacket' ? Shirt : Layers;
           return (
-            <Card key={s.sku} data-testid={`metric-${s.sku}`}>
+            <Card key={s.sku} data-testid={`metric-${s.sku}`} className="metric-card overflow-hidden">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2.5"><span className="grid size-9 place-items-center rounded-lg bg-secondary text-primary"><Icon className="size-5" aria-hidden="true" /></span>{skuLabel(s.sku)}</CardTitle>
                 <CardAction><dl className="text-right"><dt className="text-xs text-muted-foreground">Coverage</dt><dd className="text-lg font-semibold tabular-nums">{formatPermille(s.minCoveragePermille)}</dd></dl></CardAction>
               </CardHeader>
               <CardContent className="flex flex-col gap-5">
-                <dl className="grid grid-cols-3 gap-3 rounded-lg bg-muted/65 p-3 sm:p-4">
+                <dl className="grid grid-cols-3 gap-3 rounded-lg bg-secondary/70 p-4 sm:p-5">
                   <div><dt className="text-xs font-medium text-muted-foreground">Available</dt><dd className="mt-1 text-3xl leading-none font-semibold tabular-nums tracking-tight">{s.available}</dd></div>
                   <div><dt className="text-xs font-medium text-muted-foreground">Reserved</dt><dd className="mt-1.5 text-xl font-semibold tabular-nums">{s.reserved}</dd></div>
                   <div><dt className="text-xs font-medium text-muted-foreground">In transit</dt><dd className="mt-1.5 text-xl font-semibold tabular-nums">{s.inTransit}</dd></div>

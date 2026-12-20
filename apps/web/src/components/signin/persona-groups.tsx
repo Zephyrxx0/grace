@@ -23,16 +23,16 @@ export function PersonaGroups({ personas, pendingId, onSelect }: Props) {
         const members = personas.filter((p) => p.role === role);
         if (!members.length) return null;
         return (
-          <Card key={role}>
+          <Card key={role} className="persona-group transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/25">
             <CardHeader>
               <div className="flex items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-primary"><Icon className="size-5" aria-hidden="true" /></span>
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><Icon className="size-5" aria-hidden="true" /></span>
                 <div><CardTitle>{title}</CardTitle><CardDescription className="mt-0.5">{description}</CardDescription></div>
               </div>
             </CardHeader>
             <CardContent className="grid gap-2 sm:grid-cols-2">
               {members.map((p) => (
-                <Button key={p.personaId} variant="outline" className="h-auto min-h-12 justify-between gap-3 whitespace-normal py-2.5 text-left" disabled={pendingId !== null} onClick={() => onSelect(p.personaId)}>
+                <Button key={p.personaId} variant="outline" className="h-auto min-h-14 justify-between gap-3 whitespace-normal bg-background/70 py-2.5 text-left transition-colors hover:border-primary/30 hover:bg-secondary" disabled={pendingId !== null} onClick={() => onSelect(p.personaId)}>
                   <span className="flex min-w-0 items-center gap-2.5">
                     <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-primary">{p.displayName[0]}</span>
                     <span><span className="block font-medium">{pendingId === p.personaId ? 'Signing in…' : p.displayName}</span>{p.shelterId && <span className="block text-xs text-muted-foreground">{SHELTER_LABEL[p.shelterId] ?? p.shelterId}</span>}</span>

@@ -63,27 +63,28 @@ export function SignInView() {
   return (
     <>
       <SyntheticBanner />
-      <main id="main-content" className="mx-auto grid min-h-[calc(100dvh-30px)] max-w-[1440px] gap-8 p-4 sm:p-7 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:p-10">
-        <section className="flex flex-col justify-between gap-7 rounded-2xl bg-primary p-6 text-primary-foreground sm:p-10 lg:sticky lg:top-8 lg:h-[calc(100dvh-110px)] lg:min-h-[640px]">
+      <main id="main-content" className="mx-auto grid min-h-[calc(100dvh-30px)] max-w-[1600px] gap-8 p-4 sm:p-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 lg:p-8">
+        <section className="signin-intro relative isolate flex overflow-hidden flex-col justify-between gap-12 rounded-2xl bg-primary p-7 text-primary-foreground sm:p-12 lg:sticky lg:top-8 lg:min-h-[calc(100dvh-94px)]">
           <div className="flex flex-col gap-5 sm:gap-8">
             <Brand inverse />
-            <div>
-              <p className="mb-3 text-sm font-medium text-white/65">Winter Blanket Run</p>
-              <h1 className="max-w-sm text-3xl leading-[1.08] font-semibold tracking-[-0.045em] sm:text-5xl">Coordinate supplies.<br />Deliver care.</h1>
-              <p className="mt-4 max-w-sm text-sm sm:text-base leading-relaxed text-white/70">Manage donations, match supplies to shelter needs, and track every delivery in one workspace.</p>
+            <div className="pt-8 sm:pt-16">
+              <p className="mb-5 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#e8c18a] uppercase"><span className="size-2 rounded-full bg-[#d5a35e]" />Winter Blanket Run</p>
+              <h1 className="max-w-lg text-4xl leading-[1.05] font-semibold tracking-[-0.04em] sm:text-6xl">Coordinate supplies.<br /><span className="text-[#e8c18a]">Deliver care.</span></h1>
+              <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/75 sm:text-base">Manage donations, match supplies to shelter needs, and track every delivery in one workspace.</p>
             </div>
           </div>
-          <div className="hidden max-w-sm flex-col gap-2 lg:flex" aria-label="Distribution workflow">
+          <div className="hidden max-w-md flex-col lg:flex" aria-label="Distribution workflow">
+            <p className="mb-4 border-b border-white/20 pb-3 text-xs font-semibold tracking-[0.12em] text-white/60 uppercase">How supplies move</p>
             {[{ icon: Package, label: 'Collection points', text: 'Receive donated supplies' }, { icon: Truck, label: 'Volunteer deliveries', text: 'Pick up allocated bundles' }, { icon: House, label: 'Shelters', text: 'Confirm received supplies' }].map(({ icon: Icon, label, text }, index) => <div key={label}>
-              {index > 0 && <ArrowDown className="ml-5 my-1 size-4 text-white/50" aria-hidden="true" />}
-              <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/5 p-3"><span className="grid size-9 place-items-center rounded-lg bg-white/10"><Icon className="size-5" aria-hidden="true" /></span><div><p className="text-sm font-medium">{label}</p><p className="text-xs text-white/65">{text}</p></div></div>
+              {index > 0 && <ArrowDown className="ml-4 size-4 text-[#d5a35e]/75" aria-hidden="true" />}
+              <div className="flex items-center gap-4 py-2"><span className="grid size-10 place-items-center rounded-full border border-white/20 text-[#e8c18a]"><Icon className="size-5" aria-hidden="true" /></span><div><p className="text-sm font-semibold">{label}</p><p className="mt-0.5 text-xs text-white/65">{text}</p></div></div>
             </div>)}
           </div>
         </section>
-        <section className="mx-auto flex w-full max-w-xl flex-col justify-center gap-5 pb-6 lg:py-6">
+        <section className="mx-auto flex w-full max-w-xl flex-col justify-center gap-6 pb-6 lg:py-10">
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight">Choose your workspace</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Select a demo persona to continue to their workspace.</p>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Choose your workspace</h2>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Select a demo persona to continue to their workspace.</p>
           </div>
           {existing && (
             <div className="flex flex-wrap items-center gap-3 rounded-md border bg-card p-3">

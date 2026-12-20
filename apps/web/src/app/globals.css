@@ -153,6 +153,28 @@
 }
 
 .bottom-nav-safe { padding-bottom: env(safe-area-inset-bottom); }
+.signin-intro {
+  background-image: radial-gradient(ellipse at 100% 0%, #38536a 0%, transparent 52%);
+}
+.signin-intro::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -7rem;
+  bottom: 12%;
+  width: 22rem;
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3rem rgb(255 255 255 / 0.025), 0 0 0 6rem rgb(255 255 255 / 0.02);
+  pointer-events: none;
+}
+.persona-group, .metric-card {
+  box-shadow: 0 8px 24px -20px rgb(32 43 57 / 0.28);
+}
+.persona-group:hover {
+  box-shadow: 0 14px 28px -20px rgb(32 43 57 / 0.35);
+}
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav-indicator { transition: none; }
 }
