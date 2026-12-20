@@ -151,3 +151,8 @@
 @media (prefers-reduced-motion: reduce) {
   .row-changed { animation: none; background-color: color-mix(in srgb, var(--warm-accent) 12%, transparent); box-shadow: inset 2px 0 0 var(--warm-accent); }
 }
+
+.bottom-nav-safe { padding-bottom: env(safe-area-inset-bottom); }
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-indicator { transition: none; }
+}
