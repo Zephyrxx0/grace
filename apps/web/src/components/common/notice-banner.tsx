@@ -1,7 +1,8 @@
-import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 
-export type Notice = { kind: 'ok' | 'conflict'; message: string };
+export type NoticeAction = { label: string; run: () => void };
+export type Notice = { kind: 'ok' | 'conflict'; message: string; action?: NoticeAction };
 
 /** Dismissible status line: green for success, red only for verified conflicts. */
 export function NoticeBanner({ notice, onDismiss }: { notice: Notice; onDismiss: () => void }) {
@@ -9,7 +10,12 @@ export function NoticeBanner({ notice, onDismiss }: { notice: Notice; onDismiss:
   return (
     <Alert role="status" className={`flex items-center justify-between gap-3 ${tone}`}>
       <AlertDescription className="text-inherit">{notice.message}</AlertDescription>
-      <Button size="sm" variant="ghost" onClick={onDismiss} aria-label="Dismiss message">Dismiss</Button>
+      <div className="flex gap-2">
+        {notice.action && (
+          <Button size="sm" variant="outline" onClick={() => { notice.action?.run(); onDismiss(); }}>{notice.action.label}</Button>
+        )}
+        <Button size="sm" variant="ghost" onClick={onDismiss} aria-label="Dismiss message">Dismiss</Button>
+      </div>
     </Alert>
   );
 }
