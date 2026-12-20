@@ -1,0 +1,29 @@
+import type { PlanView } from '@grace/contracts';
+
+const bundle = (index: number, pointId: string, shelterId: string, sku: string, quantity: number) => ({ index, pointId, shelterId, sku, quantity });
+const bundles = [
+  bundle(1, 'p1', 'shelter-a', 'blanket', 40), bundle(2, 'p1', 'shelter-b', 'blanket', 30), bundle(3, 'p2', 'shelter-c', 'blanket', 20),
+  bundle(4, 'p1', 'shelter-a', 'jacket', 10), bundle(5, 'p2', 'shelter-b', 'jacket', 10), bundle(6, 'p2', 'shelter-c', 'jacket', 5),
+];
+
+export const planFixture: PlanView = {
+  policy: 'URGENT_THEN_FAIR', skus: ['blanket', 'jacket'],
+  transfers: bundles.map(({ pointId, shelterId, sku, quantity }) => ({ pointId, shelterId, sku, quantity })),
+  bundles,
+  perShelter: [{
+    shelterId: 'shelter-c', sku: 'blanket', requested: 50, delivered: 0, committed: 10, actionable: 40, proposed: 20, remainingUnmet: 20,
+    reasonCodes: ['LIMITED_STOCK'], explanation: 'Pine Shelter gets 20 of 40 blankets because stock is limited.',
+  }],
+  metricsBySku: [
+    { sku: 'blanket', requested: 100, delivered: 0, committed: 10, actionable: 90, available: 90, proposed: 90, remainingUnmet: 0, minCoveragePermille: 500, proposedMinCoveragePermille: 800, bundles: 3, estimatedKm: 12 },
+    { sku: 'jacket', requested: 40, delivered: 0, committed: 0, actionable: 40, available: 25, proposed: 25, remainingUnmet: 15, minCoveragePermille: 0, proposedMinCoveragePermille: 600, bundles: 3, estimatedKm: 9 },
+  ],
+  warnings: ['URGENT_UNMET:shelter-c:blanket', 'NO_STOCK:jacket', 'FOO_BAR'],
+  planId: 'plan-1', status: 'DRAFT', effectiveStatus: 'DRAFT', inputRevision: 7, scope: {},
+  createdAt: '2025-01-01T10:20:30.000Z', createdBy: 'coordinator', version: 1,
+};
+
+export const names = {
+  point: (id: string) => ({ p1: 'North Depot', p2: 'South Depot' })[id] ?? id,
+  shelter: (id: string) => ({ 'shelter-a': 'Oak Shelter', 'shelter-b': 'Maple Shelter', 'shelter-c': 'Pine Shelter' })[id] ?? id,
+};
