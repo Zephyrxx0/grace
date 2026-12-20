@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { requestFromEvent } from '../src/handler';
 import { errorResponse, STATUS_BY_CODE } from '../src/http';
 import { AppError } from '../src/errors';
-import { matchRoute } from '../src/router';
+import { handleHttp, matchRoute } from '../src/router';
 import { normalizePath } from '../src/parse';
 
 describe('http core', () => {
@@ -34,6 +34,31 @@ describe('http core', () => {
     expect(matchRoute('GET', '/v1/health')?.route.public).toBe(true);
     expect(matchRoute('POST', '/v1/health')).toBeNull();
     expect(matchRoute('GET', '/v1/nope')).toBeNull();
+  });
+
+  it('answers CORS preflight only for the configured origin', async () => {
+    const deps = {
+      repo: {},
+      config: { allowedOrigin: 'https://grace.amplify.app' },
+      now: () => '2026-12-20T00:00:00.000Z',
+    } as Parameters<typeof handleHttp>[1];
+    const response = await handleHttp({
+      method: 'OPTIONS',
+      path: '/v1/session',
+      query: {},
+      headers: { origin: 'https://grace.amplify.app' },
+    }, deps);
+    expect(response.statusCode).toBe(204);
+    expect(response.headers['access-control-allow-origin']).toBe('https://grace.amplify.app');
+
+    const denied = await handleHttp({
+      method: 'OPTIONS',
+      path: '/v1/session',
+      query: {},
+      headers: { origin: 'https://not-the-app.example' },
+    }, deps);
+    expect(denied.statusCode).toBe(403);
+    expect(denied.headers['access-control-allow-origin']).toBeUndefined();
   });
 
   it('builds requests from API Gateway v2 events', () => {

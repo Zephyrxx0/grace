@@ -2,6 +2,7 @@ import { actorFromRequest } from './auth/bearer';
 import type { Deps } from './deps';
 import { AppError } from './errors';
 import { errorResponse, type HttpRequest, type HttpResponse, type LogFn } from './http';
+import { corsHeaders } from './local/cors';
 import { normalizePath } from './parse';
 import { ROUTES } from './routes';
 import type { Route } from './routes/types';
@@ -29,6 +30,13 @@ const defaultLog: LogFn = (entry) => console.error(JSON.stringify(entry));
 /** The whole request pipeline: normalize, route, authenticate, handle, map errors. */
 export async function handleHttp(req: HttpRequest, deps: Deps, log: LogFn = defaultLog): Promise<HttpResponse> {
   try {
+    if (req.method.toUpperCase() === 'OPTIONS') {
+      const headers = corsHeaders(req.headers.origin, deps.config.allowedOrigin);
+      return {
+        statusCode: req.headers.origin === deps.config.allowedOrigin ? 204 : 403,
+        headers,
+      };
+    }
     const path = normalizePath(req.path);
     const match = matchRoute(req.method.toUpperCase(), path);
     if (!match) throw new AppError('NOT_FOUND', 'Not found');
