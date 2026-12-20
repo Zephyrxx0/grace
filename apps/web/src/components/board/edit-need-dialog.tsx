@@ -101,7 +101,7 @@ function EditNeedForm({ need, shelterName, token, onClose, onDone, onConflict }:
       <DialogContent showCloseButton={!pending}>
         <DialogHeader>
           <DialogTitle>{`Edit ${shelterName} ${skuLabel(need.sku)} need`}</DialogTitle>
-          <DialogDescription>Changing a need does not move stock or cancel tasks. In-transit bundles stay locked.</DialogDescription>
+          <DialogDescription>Changing a need does not move stock or cancel bundles. Picked-up (in transit) bundles stay locked.</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} noValidate className="grid gap-3">
           <div className="grid gap-1.5">

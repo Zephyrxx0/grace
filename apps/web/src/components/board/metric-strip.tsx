@@ -8,7 +8,7 @@ const DEMAND_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)'];
 function DemandBreakdown({ summary: s }: { summary: SkuSummary }) {
   const segments = [
     { label: 'Delivered', value: s.delivered },
-    { label: 'Committed', value: s.committed },
+    { label: 'Promised (committed)', value: s.committed },
     { label: 'Unmet', value: s.actionable },
   ];
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);

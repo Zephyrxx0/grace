@@ -58,7 +58,7 @@ function BoardContent({ session }: { session: Session }) {
             <Section id="proposal" title="Allocation proposal">
               <ProposalPanel draft={data.plans.latestDraft} approved={data.plans.latestApproved} campaign={data.campaign} points={data.points} shelters={data.shelters} ctx={ctx} />
             </Section>
-            <Section id="tasks" title="Delivery tasks"><TaskTable tasks={data.tasks} ctx={ctx} changedIds={changes.tasks} /></Section>
+            <Section id="tasks" title="Pickup bundles"><TaskTable tasks={data.tasks} ctx={ctx} changedIds={changes.tasks} /></Section>
             <Section id="activity" title="Recent activity" description="Latest 50 stock and delivery movements."><ActivityTable movements={data.activity} changedIds={changes.activity} /></Section>
             <ReceiveStockDialog open={receiveOpen} onOpenChange={setReceiveOpen} points={data.points} token={token} onDone={done} onConflict={conflict} />
             <EditNeedDialog need={editing?.need ?? null} shelterName={editing?.shelterName ?? ''} token={token} onClose={() => setEditing(null)} onDone={done} onConflict={conflict} />
