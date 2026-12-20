@@ -1,4 +1,4 @@
-import type { MovementType, StockBuckets, TaskState } from '@grace/contracts';
+import type { MovementType, Role, StockBuckets, TaskState } from '@grace/contracts';
 
 /** Percent from a permille value; floors like the server formula. `—` when there is nothing requested. */
 export const formatPermille = (p: number | null): string => (p === null ? '—' : `${Math.floor(p / 10)}%`);
@@ -72,3 +72,9 @@ export function formatDeltas(deltas: StockBuckets): string {
     .map((k) => `${BUCKET_LABEL[k]} ${deltas[k] > 0 ? '+' : '−'}${Math.abs(deltas[k])}`)
     .join(' · ');
 }
+
+export const ROLE_LABEL: Record<Role, string> = {
+  COORDINATOR: 'Coordinator',
+  SHELTER: 'Shelter operator',
+  VOLUNTEER: 'Volunteer',
+};

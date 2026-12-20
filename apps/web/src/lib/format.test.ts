@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDateTime, formatDeltas, formatPermille, formatRelativeTime, formatTime } from '@/lib/format';
+import { formatDateTime, formatDeltas, formatPermille, formatRelativeTime, formatTime, ROLE_LABEL } from '@/lib/format';
 
 describe('format', () => {
   it('formatPermille', () => {
@@ -38,5 +38,9 @@ describe('format', () => {
   it('formatDateTime is localized and handles invalid input', () => {
     expect(formatDateTime('2025-01-01T10:20:30Z')).toBe(new Date('2025-01-01T10:20:30Z').toLocaleString());
     expect(formatDateTime('nope')).toBe('—');
+  });
+
+  it('ROLE_LABEL names every role', () => {
+    expect(ROLE_LABEL).toEqual({ COORDINATOR: 'Coordinator', SHELTER: 'Shelter operator', VOLUNTEER: 'Volunteer' });
   });
 });

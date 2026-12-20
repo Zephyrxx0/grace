@@ -6,6 +6,7 @@ import { ActivityTable } from './activity-table';
 import { MetricStrip } from './metric-strip';
 import { NeedTable } from './need-table';
 import { StockTable } from './stock-table';
+import { TaskTable } from './task-table';
 
 const sku = (o: Partial<SkuSummary>): SkuSummary => ({
   sku: 'blanket', available: 10, reserved: 2, inTransit: 3, delivered: 4, lost: 0,
@@ -67,6 +68,89 @@ describe('ActivityTable', () => {
     expect(screen.getByText('Received stock')).toBeInTheDocument();
     expect(screen.getByText(/available \+40 · reserved −40/)).toBeInTheDocument();
     expect(screen.getByText('Ada')).toBeInTheDocument();
+  });
+});
+
+describe('ActivityTable details', () => {
+  const full: MovementView = {
+    ...move, movementId: 'm9', type: 'PICKUP', actorRole: 'VOLUNTEER', actorName: 'Vi', taskId: 'task-77', planId: 'plan-5',
+    note: 'Gate code 12', requestId: 'req-1',
+    bucketDeltas: { available: 0, reserved: -10, inTransit: 10, delivered: 0, lost: 0 },
+  };
+  const opening: MovementView = {
+    ...move, movementId: 'opening-stock-p1-jacket', actorRole: 'COORDINATOR', actorName: 'System', note: 'Starting stock',
+  };
+  const expand = async (m: MovementView) => {
+    const user = userEvent.setup();
+    render(<ActivityTable movements={[m]} />);
+    const btn = screen.getByRole('button', { name: /^Show details for / });
+    expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await user.click(btn);
+    return { user, region: within(document.getElementById(btn.getAttribute('aria-controls')!)!) };
+  };
+
+  it('shows time, role, deltas, note, request id and both links', async () => {
+    const { region } = await expand(full);
+    expect(region.getByText(new Date(full.occurredAt).toLocaleString())).toBeInTheDocument();
+    expect(region.getByText('Vi (Volunteer)')).toBeInTheDocument();
+    expect(region.getByText('reserved −10 · in transit +10')).toBeInTheDocument();
+    expect(region.getByText('Gate code 12')).toBeInTheDocument();
+    expect(region.getByText('req-1')).toBeInTheDocument();
+    expect(region.getByRole('link', { name: 'Task task-77' })).toHaveAttribute('href', '#task-task-77');
+    expect(region.getByRole('link', { name: 'Plan plan-5' })).toHaveAttribute('href', '#proposal');
+  });
+
+  it('names the button by event label and time, and collapses', async () => {
+    const { user } = await expand(full);
+    const btn = screen.getByRole('button', { name: /^Hide details for Picked up at \d\d:\d\d:\d\d$/ });
+    expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await user.click(btn);
+    expect(screen.queryByText('Actor')).toBeNull();
+  });
+
+  it('opens with the keyboard', async () => {
+    const user = userEvent.setup();
+    render(<ActivityTable movements={[full]} />);
+    screen.getByRole('button', { name: /^Show details/ }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('Actor')).toBeInTheDocument();
+  });
+
+  it('omits the plan link when only a task is present, and omits absent note/request id', async () => {
+    const { region } = await expand({ ...full, planId: undefined, note: undefined, requestId: undefined });
+    expect(region.getByRole('link', { name: 'Task task-77' })).toBeInTheDocument();
+    expect(region.queryByRole('link', { name: /^Plan/ })).toBeNull();
+    expect(region.queryByText('Note')).toBeNull();
+    expect(region.queryByText('Request ID')).toBeNull();
+  });
+
+  it('omits the task link when only a plan is present', async () => {
+    const { region } = await expand({ ...full, taskId: undefined });
+    expect(region.queryByRole('link', { name: /^Task/ })).toBeNull();
+    expect(region.getByRole('link', { name: 'Plan plan-5' })).toBeInTheDocument();
+  });
+
+  it('opening record has a label, note, no links, and no donor', async () => {
+    const { region } = await expand(opening);
+    expect(region.getByText('Opening record — describes the starting stock; not a command.')).toBeInTheDocument();
+    expect(region.getByText('Starting stock')).toBeInTheDocument();
+    expect(region.queryAllByRole('link')).toHaveLength(0);
+  });
+
+  it('shows No stock change when all deltas are zero', async () => {
+    const zero = { available: 0, reserved: 0, inTransit: 0, delivered: 0, lost: 0 };
+    const { region } = await expand({ ...full, bucketDeltas: zero });
+    expect(region.getByText('No stock change')).toBeInTheDocument();
+  });
+
+  it('link targets exist in the task table', () => {
+    const task = {
+      taskId: 'task-77', planId: 'plan-5', index: 1, pointId: 'p1', pointName: 'N', shelterId: 's1', shelterName: 'S', sku: 'blanket',
+      quantity: 10, state: 'OPEN' as const, receivedQty: 0, unresolvedQty: 0, version: 1, updatedAt: '2025-01-01T10:00:00.000Z',
+    };
+    const ctx = { token: 't', busy: null, onBusy: vi.fn(), refresh: vi.fn(), notify: vi.fn(), names: { point: (i: string) => i, shelter: (i: string) => i } };
+    render(<TaskTable tasks={[task]} ctx={ctx} />);
+    expect(document.getElementById('task-task-77')).toBeInTheDocument();
   });
 });
 
