@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from './api/client';
 import { clearSession } from './session';
@@ -22,17 +23,20 @@ function toApiError(e: unknown): ApiError {
 
 /**
  * Poll `fetcher` while the tab is visible. Superseded responses are ignored, previous data is kept
- * across errors, and a 401 sends the user back to sign-in.
+ * across errors, and a 401 sends the user back to sign-in. Changing `key` (e.g. the token) restarts polling.
  */
-export function usePoll<T>(fetcher: () => Promise<T>, deps: unknown[], opts: Options = {}): PollState<T> {
+export function usePoll<T>(fetcher: () => Promise<T>, key: string, opts: Options = {}): PollState<T> {
   const { intervalMs = DEFAULT_INTERVAL_MS, enabled = true } = opts;
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null);
   const counter = useRef(0);
+  const router = useRouter();
   const fetcherRef = useRef(fetcher);
-  fetcherRef.current = fetcher;
+  useEffect(() => {
+    fetcherRef.current = fetcher;
+  });
 
   const refresh = useCallback(async () => {
     const id = ++counter.current;
@@ -47,15 +51,14 @@ export function usePoll<T>(fetcher: () => Promise<T>, deps: unknown[], opts: Opt
       const err = toApiError(e);
       if (err.status === 401) {
         clearSession();
-        window.location.assign('/');
+        router.replace('/');
         return;
       }
       setError(err);
     } finally {
       if (id === counter.current) setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [router]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -71,7 +74,7 @@ export function usePoll<T>(fetcher: () => Promise<T>, deps: unknown[], opts: Opt
       document.removeEventListener('visibilitychange', refreshIfVisible);
       window.removeEventListener('focus', refreshIfVisible);
     };
-  }, [refresh, intervalMs, enabled]);
+  }, [refresh, intervalMs, enabled, key]);
 
   return { data, error, loading, lastUpdatedAt, refresh };
 }
