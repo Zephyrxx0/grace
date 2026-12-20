@@ -14,7 +14,8 @@
     "seed:local": "node --env-file-if-exists=apps/api/.env --import tsx scripts/seed.ts",
     "reset:local": "node --env-file-if-exists=apps/api/.env --import tsx scripts/reset.ts",
     "seed:demo": "node --import tsx scripts/seed.ts",
-    "test:integration": "vitest run --config tests/integration/vitest.config.ts"
+    "test:integration": "vitest run --config tests/integration/vitest.config.ts",
+    "dev:api": "pnpm --filter @grace/api dev"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
