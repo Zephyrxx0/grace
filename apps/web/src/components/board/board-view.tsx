@@ -24,10 +24,12 @@ import { StockTable } from './stock-table';
 import { TaskTable } from './task-table';
 import { useNotice } from '@/components/common/use-notice';
 import { useActionContext } from './use-board-actions';
+import { useBoardChanges } from './use-board-changes';
 
 function BoardContent({ session }: { session: Session }) {
   const { token, persona } = session;
-  const board = usePoll(() => getBoard(token).then((r) => r.data), token);
+  const { changes, onBackgroundUpdate } = useBoardChanges();
+  const board = usePoll(() => getBoard(token).then((r) => r.data), token, { onBackgroundUpdate });
   const { notice, setNotice } = useNotice();
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [editing, setEditing] = useState<{ need: NeedView; shelterName: string } | null>(null);
@@ -48,16 +50,16 @@ function BoardContent({ session }: { session: Session }) {
           <>
             <Section id="summary" title="Supply & demand"><MetricStrip summary={data.summaryBySku} /></Section>
             <Section id="points" title="Collection points" description="Stock balances at each depot.">
-              <StockTable points={data.points} />
+              <StockTable points={data.points} changedIds={changes.stock} />
             </Section>
             <Section id="needs" title="Shelters & needs" description="Review requests, priorities and outstanding needs.">
-              <NeedTable shelters={data.shelters} onEdit={(need, shelterName) => setEditing({ need, shelterName })} />
+              <NeedTable shelters={data.shelters} changedIds={changes.needs} onEdit={(need, shelterName) => setEditing({ need, shelterName })} />
             </Section>
             <Section id="proposal" title="Allocation proposal">
               <ProposalPanel draft={data.plans.latestDraft} approved={data.plans.latestApproved} campaign={data.campaign} ctx={ctx} />
             </Section>
-            <Section id="tasks" title="Delivery tasks"><TaskTable tasks={data.tasks} ctx={ctx} /></Section>
-            <Section id="activity" title="Recent activity" description="Latest 50 stock and delivery movements."><ActivityTable movements={data.activity} /></Section>
+            <Section id="tasks" title="Delivery tasks"><TaskTable tasks={data.tasks} ctx={ctx} changedIds={changes.tasks} /></Section>
+            <Section id="activity" title="Recent activity" description="Latest 50 stock and delivery movements."><ActivityTable movements={data.activity} changedIds={changes.activity} /></Section>
             <ReceiveStockDialog open={receiveOpen} onOpenChange={setReceiveOpen} points={data.points} token={token} onDone={done} onConflict={conflict} />
             <EditNeedDialog need={editing?.need ?? null} shelterName={editing?.shelterName ?? ''} token={token} onClose={() => setEditing(null)} onDone={done} onConflict={conflict} />
           </>

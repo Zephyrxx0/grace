@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import type { ShelterResponse } from '@grace/contracts';
 import { ErrorBanner } from '@/components/common/error-banner';
 import { LoadingRows } from '@/components/common/loading-rows';
 import { NoticeBanner } from '@/components/common/notice-banner';
@@ -12,6 +13,8 @@ import { AppHeader } from '@/components/layout/app-header';
 import { PageContainer } from '@/components/layout/page-container';
 import { Card, CardContent } from '@/components/ui/card';
 import { getShelter } from '@/lib/api';
+import { toast } from 'sonner';
+import { diffShelter } from '@/components/common/poll-change';
 import { usePoll } from '@/lib/polling';
 import type { Session } from '@/lib/session';
 import { useRequiredSession } from '@/lib/use-session';
@@ -19,9 +22,15 @@ import { ExplanationBlock } from './explanation-block';
 import { NeedCard } from './need-card';
 import { ShelterTaskCard } from './shelter-task-card';
 
+/** Passive toast when a background poll sees a new planning version (shelter reads carry one). */
+function notifyShelterChange(previous: ShelterResponse, next: ShelterResponse) {
+  const { revisionChanged, revision } = diffShelter(previous, next);
+  if (revisionChanged) toast(`Your shelter view was updated (planning version ${revision}).`, { id: 'shelter-revision' });
+}
+
 function ShelterContent({ session }: { session: Session }) {
   const { token, persona } = session;
-  const poll = usePoll(() => getShelter(token).then((r) => r.data), token);
+  const poll = usePoll(() => getShelter(token).then((r) => r.data), token, { onBackgroundUpdate: notifyShelterChange });
   const { notice, setNotice } = useNotice();
   const { refresh } = poll;
   const actions: PageActions = useMemo(() => ({ token, refresh, notify: setNotice }), [token, refresh, setNotice]);
