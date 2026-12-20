@@ -9,6 +9,8 @@ import { Section } from '@/components/common/section';
 import { useNotice } from '@/components/common/use-notice';
 import { EmptyState } from '@/components/common/empty-state';
 import { AppHeader } from '@/components/layout/app-header';
+import { PageContainer } from '@/components/layout/page-container';
+import { Card, CardContent } from '@/components/ui/card';
 import { getShelter } from '@/lib/api';
 import { usePoll } from '@/lib/polling';
 import type { Session } from '@/lib/session';
@@ -28,31 +30,31 @@ function ShelterContent({ session }: { session: Session }) {
   return (
     <>
       <AppHeader title={data?.shelter.name ?? 'Shelter'} persona={persona} revision={data?.revision} updatedAt={poll.lastUpdatedAt} />
-      <main className="mx-auto w-full max-w-xl space-y-6 px-4 py-6">
+      <PageContainer workspace="shelter" title={data?.shelter.name ?? "Shelter"} description="Manage your supply requests and confirm incoming deliveries." ready={!!data}>
         {poll.error && <ErrorBanner message={`Connection problem: ${poll.error.message} Retrying…`} onRetry={() => void refresh()} />}
         {notice && <NoticeBanner notice={notice} onDismiss={() => setNotice(null)} />}
         {!data ? <LoadingRows rows={5} /> : (
           <>
             <Section id="needs" title="Your needs">
               {data.needs.length === 0 && <EmptyState title="No needs recorded yet" />}
-              {data.needs.map((need) => <NeedCard key={`${need.needId}:${need.version}`} need={need} actions={actions} />)}
+              <div className="grid gap-4 md:grid-cols-2">{data.needs.map((need) => <NeedCard key={`${need.needId}:${need.version}`} need={need} actions={actions} />)}</div>
             </Section>
             <Section id="incoming" title="Incoming and recent bundles">
               {data.tasks.length === 0 && <EmptyState title="No bundles yet" body="Bundles appear here after the coordinator approves a plan." />}
               {data.tasks.map((task) => <ShelterTaskCard key={task.taskId} task={task} actions={actions} />)}
             </Section>
             <Section id="why" title="Why this amount">
-              <ExplanationBlock explanation={data.explanation} needs={data.needs} revision={data.revision} />
+              <Card><CardContent><ExplanationBlock explanation={data.explanation} needs={data.needs} revision={data.revision} /></CardContent></Card>
             </Section>
           </>
         )}
-      </main>
+      </PageContainer>
     </>
   );
 }
 
 export function ShelterView() {
   const session = useRequiredSession('SHELTER');
-  if (!session) return <main className="mx-auto max-w-xl px-4 py-6"><LoadingRows rows={4} /></main>;
+  if (!session) return <PageContainer><LoadingRows rows={4} /></PageContainer>;
   return <ShelterContent session={session} />;
 }

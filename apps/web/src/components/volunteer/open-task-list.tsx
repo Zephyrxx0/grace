@@ -13,7 +13,7 @@ export function OpenTaskList({ tasks, actions }: { tasks: VolunteerTaskView[]; a
     return <EmptyState title="No open bundles right now" body="New bundles appear when the coordinator approves a plan." />;
   }
   return (
-    <ul className="grid gap-3">
+    <ul className="grid gap-4 md:grid-cols-2">
       {tasks.map((t) => (
         <OpenTaskCard key={t.taskId} task={t} actions={actions} claimLocked={claimingId !== null} onClaiming={setClaimingId} />
       ))}

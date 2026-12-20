@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { Layers, Shirt } from 'lucide-react';
 import type { NeedView } from '@grace/contracts';
 import type { PageActions } from '@/components/common/page-actions';
 import { StatusBadge } from '@/components/common/status-badge';
@@ -51,9 +52,11 @@ export function NeedCard({ need, actions }: { need: NeedView; actions: PageActio
     );
   };
 
+  const Icon = need.sku === 'jacket' ? Shirt : Layers;
+
   return (
     <Card>
-      <CardHeader><CardTitle>{skuLabel(need.sku)}</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="flex items-center gap-2.5"><span className="grid size-9 place-items-center rounded-lg bg-secondary text-primary"><Icon className="size-5" aria-hidden="true" /></span>{skuLabel(need.sku)}</CardTitle></CardHeader>
       <CardContent>
         <form onSubmit={submit} noValidate className="grid gap-3">
           <div className="grid gap-1.5">
@@ -63,11 +66,11 @@ export function NeedCard({ need, actions }: { need: NeedView; actions: PageActio
               onChange={(e) => setRequested(e.target.value)} />
             <p aria-live="polite" className="min-h-4 text-xs text-destructive">{reqError}</p>
           </div>
-          <div className="flex min-h-11 items-center gap-2">
+          <div className="flex min-h-11 items-center gap-2 rounded-lg border px-3">
             <Checkbox id={`urgent-${need.needId}`} checked={urgent} disabled={pending} onCheckedChange={(c) => setUrgent(c === true)} />
             <Label htmlFor={`urgent-${need.needId}`}>Urgent</Label>
           </div>
-          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/70 p-3 text-sm text-muted-foreground">
             {`delivered ${need.delivered} · committed ${need.committed} · actionable ${need.actionable}`}
             {need.overCommitted && <StatusBadge label="Over-committed" tone="danger" />}
           </p>

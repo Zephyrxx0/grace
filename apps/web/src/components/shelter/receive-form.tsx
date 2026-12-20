@@ -66,7 +66,7 @@ export function ReceiveForm({ task, actions }: { task: TaskView; actions: PageAc
   };
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-3">
+    <form onSubmit={submit} noValidate className="grid gap-3 rounded-lg border bg-muted/30 p-4">
       <div className="grid gap-1.5">
         <Label htmlFor={id}>{`Received quantity of ${task.quantity}`}</Label>
         <Input id={id} type="number" inputMode="numeric" min={0} max={outstanding} step={1} value={qty} disabled={pending}

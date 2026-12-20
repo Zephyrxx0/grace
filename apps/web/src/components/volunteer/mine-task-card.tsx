@@ -1,5 +1,7 @@
 'use client';
 
+import { Package, Route } from 'lucide-react';
+
 import type { TaskState, VolunteerTaskView } from '@grace/contracts';
 import type { PageActions } from '@/components/common/page-actions';
 import { StatusBadge, type Tone } from '@/components/common/status-badge';
@@ -51,12 +53,12 @@ export function MineTaskCard({ task, actions }: { task: VolunteerTaskView; actio
     );
 
   return (
-    <li className="grid gap-2 rounded-md border p-4">
+    <li className="grid gap-3 rounded-xl border bg-card p-5 shadow-[0_1px_2px_rgb(32_43_57/0.035)]">
       <div className="flex items-start justify-between gap-2">
-        <p className="font-medium">{`${task.pointName} → ${task.shelterName}`}</p>
+        <p className="flex items-center gap-2 font-semibold tracking-tight"><Route className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />{`${task.pointName} → ${task.shelterName}`}</p>
         <StatusBadge label={TASK_STATE_LABEL[task.state]} tone={TONE[task.state]} />
       </div>
-      <p className="text-sm">{`${task.quantity} ${sku}`}</p>
+      <p className="flex items-center gap-3 rounded-lg bg-muted/65 p-3 text-xl font-semibold tracking-tight tabular-nums"><Package className="size-5 shrink-0 text-primary" aria-hidden="true" />{`${task.quantity} ${sku}`}</p>
       {task.claimedAt && <p className="text-sm text-muted-foreground">{`Claimed ${formatTime(task.claimedAt)}`}</p>}
       {text && <p className="text-sm">{text}</p>}
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}

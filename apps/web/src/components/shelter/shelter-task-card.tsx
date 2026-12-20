@@ -40,12 +40,12 @@ export function ShelterTaskCard({ task, actions }: { task: TaskView; actions: Pa
   ];
   return (
     <Card>
-      <CardContent className="grid gap-2 text-sm">
+      <CardContent className="grid gap-3 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-medium">{`${task.pointName} → ${task.shelterName}`}</p>
+          <p className="font-semibold tracking-tight">{`${task.pointName} → ${task.shelterName}`}</p>
           <StatusBadge label={TASK_STATE_LABEL[task.state]} tone={TONE[task.state]} />
         </div>
-        <p>{`${task.quantity} ${skuLabel(task.sku)}`}</p>
+        <p className="text-xl font-semibold tracking-tight tabular-nums">{`${task.quantity} ${skuLabel(task.sku)}`}</p>
         <p className="text-muted-foreground">{`Claimed by: ${task.claimedByName ?? '—'}`}</p>
         {times.map(([label, iso]) => iso && <p key={label} className="text-xs text-muted-foreground">{`${label} ${formatTime(iso)}`}</p>)}
         <Body task={task} actions={actions} />

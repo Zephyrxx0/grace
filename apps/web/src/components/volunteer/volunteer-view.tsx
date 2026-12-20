@@ -8,6 +8,7 @@ import type { PageActions } from '@/components/common/page-actions';
 import { Section } from '@/components/common/section';
 import { useNotice } from '@/components/common/use-notice';
 import { AppHeader } from '@/components/layout/app-header';
+import { PageContainer } from '@/components/layout/page-container';
 import { getVolunteerTasks } from '@/lib/api';
 import { usePoll } from '@/lib/polling';
 import type { Session } from '@/lib/session';
@@ -26,22 +27,22 @@ function VolunteerContent({ session }: { session: Session }) {
   return (
     <>
       <AppHeader title="Volunteer tasks" persona={persona} updatedAt={poll.lastUpdatedAt} />
-      <main className="mx-auto w-full max-w-xl space-y-6 px-4 py-6">
+      <PageContainer workspace="volunteer" title="Volunteer deliveries" description="Claim available bundles and manage your pickups." ready={!!data}>
         {poll.error && <ErrorBanner message={`Connection problem: ${poll.error.message} Retrying…`} onRetry={() => void refresh()} />}
         {notice && <NoticeBanner notice={notice} onDismiss={() => setNotice(null)} />}
         {!data ? <LoadingRows rows={4} /> : (
           <>
-            <Section id="open" title="Available bundles"><OpenTaskList tasks={data.open} actions={actions} /></Section>
-            <Section id="mine" title="My tasks"><MineTaskList tasks={data.mine} actions={actions} /></Section>
+            <Section id="open" title={`Available bundles (${data.open.length})`}><OpenTaskList tasks={data.open} actions={actions} /></Section>
+            <Section id="mine" title={`My tasks (${data.mine.length})`}><MineTaskList tasks={data.mine} actions={actions} /></Section>
           </>
         )}
-      </main>
+      </PageContainer>
     </>
   );
 }
 
 export function VolunteerView() {
   const session = useRequiredSession('VOLUNTEER');
-  if (!session) return <main className="mx-auto max-w-xl px-4 py-6"><LoadingRows rows={4} /></main>;
+  if (!session) return <PageContainer><LoadingRows rows={4} /></PageContainer>;
   return <VolunteerContent session={session} />;
 }
