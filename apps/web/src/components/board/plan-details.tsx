@@ -5,9 +5,9 @@ import { ExplanationRows, WarningList } from './plan-explanations';
 
 function MetricsCard({ m }: { m: SkuMetrics }) {
   return (
-    <div className="rounded-md border p-3 text-sm">
+    <div className="rounded-lg border bg-muted/40 p-4 text-sm">
       <p className="font-medium">{skuLabel(m.sku)}</p>
-      <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5">
+      <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 tabular-nums">
         <dt className="text-muted-foreground">Proposed</dt><dd>{m.proposed}</dd>
         <dt className="text-muted-foreground">Remaining unmet</dt><dd>{m.remainingUnmet}</dd>
         <dt className="text-muted-foreground">Proposed coverage</dt><dd>{formatPermille(m.proposedMinCoveragePermille)}</dd>

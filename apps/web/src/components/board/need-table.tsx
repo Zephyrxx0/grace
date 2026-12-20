@@ -24,7 +24,7 @@ type Props = {
 export function NeedTable({ shelters, onEdit }: Props) {
   const rows = shelters.flatMap((s) => s.needs.map((need) => ({ need, shelterName: s.name })));
   return (
-    <div className="overflow-x-auto">
+    <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -41,7 +41,7 @@ export function NeedTable({ shelters, onEdit }: Props) {
         <TableBody>
           {rows.map(({ need, shelterName }) => (
             <TableRow key={need.needId}>
-              <TableCell>{shelterName}</TableCell>
+              <TableCell className="font-medium">{shelterName}</TableCell>
               <TableCell>{skuLabel(need.sku)}</TableCell>
               <TableCell className={NUM}>{need.requested}</TableCell>
               <TableCell className={NUM}>{need.delivered}</TableCell>

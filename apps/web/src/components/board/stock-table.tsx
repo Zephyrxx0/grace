@@ -1,3 +1,4 @@
+import { Warehouse } from 'lucide-react';
 import type { BoardResponse } from '@grace/contracts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -8,11 +9,11 @@ const COLUMNS = ['Available', 'Reserved', 'In transit', 'Delivered', 'Lost'];
 
 export function StockTable({ points }: { points: BoardResponse['points'] }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 xl:grid-cols-2">
       {points.map((p) => (
         <Card key={p.pointId}>
           <CardHeader>
-            <CardTitle>{p.name}</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Warehouse className="size-5 text-muted-foreground" aria-hidden="true" />{p.name}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
@@ -28,7 +29,7 @@ export function StockTable({ points }: { points: BoardResponse['points'] }) {
                 <TableBody>
                   {p.stock.map((s) => (
                     <TableRow key={s.sku}>
-                      <TableCell>{skuLabel(s.sku)}</TableCell>
+                      <TableCell className="font-medium">{skuLabel(s.sku)}</TableCell>
                       {[s.available, s.reserved, s.inTransit, s.delivered, s.lost].map((n, i) => (
                         <TableCell key={COLUMNS[i]} className={NUM}>{n}</TableCell>
                       ))}

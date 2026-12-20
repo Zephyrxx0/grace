@@ -10,8 +10,8 @@ export const bundleText = (b: Bundle, names: Names) =>
 export function BundleList({ bundles, names }: { bundles: Bundle[]; names: Names }) {
   if (bundles.length === 0) return null;
   return (
-    <ul aria-label="Proposed bundles" className="grid gap-1 text-sm">
-      {bundles.map((b) => <li key={b.index}>{bundleText(b, names)}</li>)}
+    <ul aria-label="Proposed bundles" className="grid divide-y rounded-lg border text-sm">
+      {bundles.map((b) => <li key={b.index} className="p-3">{bundleText(b, names)}</li>)}
     </ul>
   );
 }

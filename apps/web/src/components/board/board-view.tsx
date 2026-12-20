@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { Plus } from 'lucide-react';
 import type { NeedView } from '@grace/contracts';
 import { ErrorBanner } from '@/components/common/error-banner';
 import { LoadingRows } from '@/components/common/loading-rows';
@@ -39,24 +40,24 @@ function BoardContent({ session }: { session: Session }) {
 
   return (
     <>
-      <AppHeader title={`Grace · ${data?.campaign.name ?? 'Winter Blanket Run'}`} persona={persona} revision={data?.campaign.revision} updatedAt={board.lastUpdatedAt} />
-      <PageContainer>
+      <AppHeader title={data?.campaign.name ?? 'Winter Blanket Run'} persona={persona} revision={data?.campaign.revision} updatedAt={board.lastUpdatedAt} />
+      <PageContainer workspace="coordinator" title="Distribution overview" description={data?.campaign.name ?? "Winter Blanket Run"} ready={!!data} action={data && <Button onClick={() => setReceiveOpen(true)} disabled={ctx.busy !== null}><Plus data-icon="inline-start" />Receive donation</Button>}>
         {board.error && <ErrorBanner message={`Connection problem: ${board.error.message} Retrying…`} onRetry={() => void refresh()} />}
         {notice && <NoticeBanner notice={notice} onDismiss={() => setNotice(null)} />}
         {!data ? <LoadingRows rows={6} /> : (
           <>
-            <Section id="summary" title="Summary"><MetricStrip summary={data.summaryBySku} /></Section>
-            <Section id="points" title="Collection points" action={<Button disabled={ctx.busy !== null} onClick={() => setReceiveOpen(true)}>Receive donation</Button>}>
+            <Section id="summary" title="Supply & demand"><MetricStrip summary={data.summaryBySku} /></Section>
+            <Section id="points" title="Collection points" description="Stock balances at each depot.">
               <StockTable points={data.points} />
             </Section>
-            <Section id="needs" title="Shelters & needs">
+            <Section id="needs" title="Shelters & needs" description="Review requests, priorities and outstanding needs.">
               <NeedTable shelters={data.shelters} onEdit={(need, shelterName) => setEditing({ need, shelterName })} />
             </Section>
-            <Section id="proposal" title="Proposal">
+            <Section id="proposal" title="Allocation proposal">
               <ProposalPanel draft={data.plans.latestDraft} approved={data.plans.latestApproved} campaign={data.campaign} ctx={ctx} />
             </Section>
-            <Section id="tasks" title="Tasks"><TaskTable tasks={data.tasks} ctx={ctx} /></Section>
-            <Section id="activity" title="Activity (latest 50)"><ActivityTable movements={data.activity} /></Section>
+            <Section id="tasks" title="Delivery tasks"><TaskTable tasks={data.tasks} ctx={ctx} /></Section>
+            <Section id="activity" title="Recent activity" description="Latest 50 stock and delivery movements."><ActivityTable movements={data.activity} /></Section>
             <ReceiveStockDialog open={receiveOpen} onOpenChange={setReceiveOpen} points={data.points} token={token} onDone={done} onConflict={conflict} />
             <EditNeedDialog need={editing?.need ?? null} shelterName={editing?.shelterName ?? ''} token={token} onClose={() => setEditing(null)} onDone={done} onConflict={conflict} />
           </>

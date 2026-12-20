@@ -35,7 +35,7 @@ export function TaskTable({ tasks, ctx }: { tasks: TaskView[]; ctx: ActionContex
   const disabled = ctx.busy !== null;
   const close = () => setOpen(null);
   return (
-    <div className="overflow-x-auto">
+    <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -49,7 +49,7 @@ export function TaskTable({ tasks, ctx }: { tasks: TaskView[]; ctx: ActionContex
           {tasks.map((t) => (
             <TableRow key={t.taskId}>
               <TableCell title={t.taskId}>{`#${t.index}`}</TableCell>
-              <TableCell>{`${ctx.names.point(t.pointId)} → ${ctx.names.shelter(t.shelterId)}`}</TableCell>
+              <TableCell className="font-medium">{`${ctx.names.point(t.pointId)} → ${ctx.names.shelter(t.shelterId)}`}</TableCell>
               <TableCell>{skuLabel(t.sku)}</TableCell>
               <TableCell className={NUM}>{t.quantity}</TableCell>
               <TableCell><StatusBadge label={TASK_STATE_LABEL[t.state]} tone={TONE[t.state]} /></TableCell>

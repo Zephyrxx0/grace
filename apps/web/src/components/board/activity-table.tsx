@@ -11,7 +11,7 @@ function details(m: MovementView): string {
 export function ActivityTable({ movements }: { movements: MovementView[] }) {
   if (movements.length === 0) return <EmptyState title="No activity yet" />;
   return (
-    <div className="overflow-x-auto">
+    <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -25,7 +25,7 @@ export function ActivityTable({ movements }: { movements: MovementView[] }) {
           {movements.map((m) => (
             <TableRow key={m.movementId}>
               <TableCell className="tabular-nums">{formatTime(m.occurredAt)}</TableCell>
-              <TableCell>{MOVEMENT_LABEL[m.type]}</TableCell>
+              <TableCell className="font-medium">{MOVEMENT_LABEL[m.type]}</TableCell>
               <TableCell>{details(m)}</TableCell>
               <TableCell>{m.actorName}</TableCell>
             </TableRow>

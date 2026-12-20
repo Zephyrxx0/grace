@@ -35,7 +35,7 @@ export function ExplanationRows({ rows, names }: { rows: PerShelterRow[]; names:
   return (
     <ul aria-label="Explanations" className="grid gap-3">
       {rows.map((r) => (
-        <li key={`${r.shelterId}:${r.sku}`} className="text-sm">
+        <li key={`${r.shelterId}:${r.sku}`} className="flex flex-col gap-1 rounded-lg border p-3 text-sm">
           <p className="font-medium">{names.shelter(r.shelterId)} · {skuLabel(r.sku)}</p>
           <p>{r.explanation}</p>
           {r.reasonCodes.length > 0 && <p className="text-xs text-muted-foreground">{r.reasonCodes.join(', ')}</p>}
