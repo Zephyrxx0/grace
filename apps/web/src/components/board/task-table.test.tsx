@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { TaskView } from '@grace/contracts';
 import { describe, expect, it, vi } from 'vitest';
@@ -81,5 +81,104 @@ describe('TaskTable', () => {
     expect(changed).toHaveClass('row-changed');
     expect(other).not.toHaveAttribute('data-changed');
     expect(other).not.toHaveClass('row-changed');
+  });
+
+  describe('details', () => {
+    const open = async (n = 1) => {
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: `Show details for bundle #${n}` }));
+      return user;
+    };
+    const region = (id: string) => document.getElementById(`task-details-${id}`)!;
+    const labels = (id: string) => within(region(id)).getAllByRole('term').map((e) => e.textContent);
+
+    it('toggles with aria-expanded and aria-controls', async () => {
+      render(<TaskTable tasks={[mk({})]} ctx={makeCtx()} />);
+      const btn = screen.getByRole('button', { name: 'Show details for bundle #1' });
+      expect(btn).toHaveAttribute('aria-expanded', 'false');
+      expect(btn).toHaveAttribute('aria-controls', 'task-details-task-abc');
+      const user = userEvent.setup();
+      await user.click(btn);
+      expect(screen.getByRole('button', { name: 'Hide details for bundle #1' })).toHaveAttribute('aria-expanded', 'true');
+      expect(region('task-abc')).toBeInTheDocument();
+      expect(screen.getByText('Current lifecycle milestones from the task record — not a full event log.')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Hide details for bundle #1' }));
+      expect(region('task-abc')).toBeNull();
+    });
+
+    it('opens and closes with Enter and Space', async () => {
+      const user = userEvent.setup();
+      render(<TaskTable tasks={[mk({})]} ctx={makeCtx()} />);
+      screen.getByRole('button', { name: 'Show details for bundle #1' }).focus();
+      await user.keyboard('{Enter}');
+      expect(region('task-abc')).toBeInTheDocument();
+      await user.keyboard(' ');
+      expect(region('task-abc')).toBeNull();
+    });
+
+    it('OPEN shows only ids, version and updated', async () => {
+      render(<TaskTable tasks={[mk({})]} ctx={makeCtx()} />);
+      await open();
+      expect(labels('task-abc')).toEqual(['Task ID', 'Plan ID', 'Version', 'Last updated']);
+      expect(within(region('task-abc')).queryByText(/created|opened/i)).toBeNull();
+    });
+
+    it('CLAIMED shows claimant, falling back to claimedBy', async () => {
+      render(<TaskTable tasks={[mk({ state: 'CLAIMED', claimedBy: 'u9', claimedAt: '2025-01-01T10:05:00.000Z' })]} ctx={makeCtx()} />);
+      await open();
+      expect(within(region('task-abc')).getByText(/^u9 at /)).toBeInTheDocument();
+    });
+
+    it('PICKED_UP shows pickup time and no remaining-expected', async () => {
+      render(<TaskTable tasks={[mk({ state: 'PICKED_UP', claimedByName: 'Sam', pickedUpAt: '2025-01-01T10:10:00.000Z', remainingExpected: null })]} ctx={makeCtx()} />);
+      await open();
+      expect(labels('task-abc')).toEqual(['Task ID', 'Plan ID', 'Claimed by', 'Picked up', 'Version', 'Last updated']);
+    });
+
+    it.each([[false, 'no'], [true, 'yes']])('PARTIALLY_RECEIVED remainingExpected=%s', async (flag, text) => {
+      render(<TaskTable tasks={[partial({ remainingExpected: flag, receivedAt: '2025-01-01T10:15:00.000Z' })]} ctx={makeCtx()} />);
+      await open();
+      const r = within(region('task-abc'));
+      expect(r.getByText('Received').nextSibling).toHaveTextContent(/^30 of 40 at /);
+      expect(r.getByText('Unresolved custody').nextSibling).toHaveTextContent('10');
+      expect(r.getByText('Remaining expected').nextSibling).toHaveTextContent(text);
+    });
+
+    it('omits remaining expected when not partially received or not boolean', async () => {
+      render(<TaskTable tasks={[partial({ remainingExpected: null })]} ctx={makeCtx()} />);
+      await open();
+      expect(labels('task-abc')).not.toContain('Remaining expected');
+    });
+
+    it('CANCELLED shows cancellation fields only when present', async () => {
+      const t = mk({ state: 'CANCELLED', cancelledAt: '2025-01-01T10:20:00.000Z', cancelledBy: 'coord', cancelReason: 'Road closed' });
+      render(<TaskTable tasks={[t]} ctx={makeCtx()} />);
+      await open();
+      expect(within(region('task-abc')).getByText('Cancelled').nextSibling).toHaveTextContent(/by coord · reason: Road closed/);
+      expect(labels('task-abc')).not.toContain('Resolved');
+    });
+
+    it('resolved variant shows Resolved and omits zero unresolved', async () => {
+      render(<TaskTable tasks={[partial({ unresolvedQty: 0, resolvedAt: '2025-01-01T10:30:00.000Z' })]} ctx={makeCtx()} />);
+      await open();
+      expect(labels('task-abc')).toContain('Resolved');
+      expect(labels('task-abc')).not.toContain('Unresolved custody');
+    });
+
+    it('keeps expansion on the same taskId when rows are re-ordered', async () => {
+      const a = mk({});
+      const b = mk({ taskId: 'task-def', index: 2 });
+      const { rerender } = render(<TaskTable tasks={[a, b]} ctx={makeCtx()} />);
+      await open(2);
+      rerender(<TaskTable tasks={[b, a]} ctx={makeCtx()} />);
+      expect(region('task-def')).toBeInTheDocument();
+      expect(region('task-abc')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Hide details for bundle #2' })).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('gives each row a task anchor id', () => {
+      render(<TaskTable tasks={[mk({})]} ctx={makeCtx()} />);
+      expect(document.getElementById('task-task-abc')?.tagName).toBe('TR');
+    });
   });
 });

@@ -1,15 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { TaskState, TaskView } from '@grace/contracts';
 import { EmptyState } from '@/components/common/empty-state';
 import { StatusBadge, type Tone } from '@/components/common/status-badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import { TASK_STATE_LABEL, formatTime, skuLabel } from '@/lib/format';
 import type { ActionContext } from './action-context';
 import { CancelTaskDialog } from './cancel-task-dialog';
 import { ResolveTaskDialog } from './resolve-task-dialog';
+import { TaskDetails, detailsId } from './task-details';
 
 const NUM = 'text-right tabular-nums';
 const TONE: Record<TaskState, Tone> = {
@@ -31,6 +33,13 @@ type Open = { kind: 'cancel' | 'resolve'; task: TaskView } | null;
 
 export function TaskTable({ tasks, ctx, changedIds }: { tasks: TaskView[]; ctx: ActionContext; changedIds?: ReadonlySet<string> }) {
   const [open, setOpen] = useState<Open>(null);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   if (tasks.length === 0) return <EmptyState title="No bundles yet" body="Approve a proposal to create pickup tasks." />;
   const disabled = ctx.busy !== null;
   const close = () => setOpen(null);
@@ -42,12 +51,14 @@ export function TaskTable({ tasks, ctx, changedIds }: { tasks: TaskView[]; ctx: 
             {['Bundle', 'Route', 'SKU'].map((h) => <TableHead key={h}>{h}</TableHead>)}
             <TableHead className={NUM}>Qty</TableHead>
             {['State', 'Claimed by', 'Received/Unresolved', 'Updated'].map((h) => <TableHead key={h}>{h}</TableHead>)}
+            <TableHead><span className="sr-only">Details</span></TableHead>
             <TableHead><span className="sr-only">Actions</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {tasks.map((t) => (
-            <TableRow key={t.taskId} data-changed={changedIds?.has(t.taskId) ? 'true' : undefined} className={changedIds?.has(t.taskId) ? 'row-changed' : undefined}>
+            <Fragment key={t.taskId}>
+            <TableRow id={`task-${t.taskId}`} className={cn('scroll-mt-24', changedIds?.has(t.taskId) && 'row-changed')} data-changed={changedIds?.has(t.taskId) ? 'true' : undefined}>
               <TableCell title={t.taskId}>{`#${t.index}`}</TableCell>
               <TableCell className="font-medium">{`${ctx.names.point(t.pointId)} → ${ctx.names.shelter(t.shelterId)}`}</TableCell>
               <TableCell>{skuLabel(t.sku)}</TableCell>
@@ -56,6 +67,12 @@ export function TaskTable({ tasks, ctx, changedIds }: { tasks: TaskView[]; ctx: 
               <TableCell>{t.claimedByName ?? '—'}</TableCell>
               <TableCell>{custody(t)}</TableCell>
               <TableCell className="tabular-nums">{formatTime(t.updatedAt)}</TableCell>
+              <TableCell>
+                <Button variant="ghost" size="sm" aria-label={`${expanded.has(t.taskId) ? 'Hide' : 'Show'} details for bundle #${t.index}`} aria-expanded={expanded.has(t.taskId)} aria-controls={detailsId(t.taskId)}
+                  onClick={() => toggle(t.taskId)}>
+                  {expanded.has(t.taskId) ? 'Hide' : 'Show'}
+                </Button>
+              </TableCell>
               <TableCell>
                 <span className="flex gap-2">
                   {canCancel(t) && (
@@ -69,6 +86,8 @@ export function TaskTable({ tasks, ctx, changedIds }: { tasks: TaskView[]; ctx: 
                 </span>
               </TableCell>
             </TableRow>
+            {expanded.has(t.taskId) && <TaskDetails task={t} colSpan={10} />}
+            </Fragment>
           ))}
         </TableBody>
       </Table>
