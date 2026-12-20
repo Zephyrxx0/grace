@@ -10,6 +10,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { resolveTask } from '@/lib/api';
 import { skuLabel } from '@/lib/format';
 import type { ActionContext } from './action-context';
+import { useReturnFocus } from '@/lib/use-return-focus';
 import { useSubmit } from '@/lib/use-submit';
 
 type Props = { task: TaskView; ctx: ActionContext; onClose: () => void };
@@ -25,6 +26,7 @@ const OPTIONS: { value: Outcome; text: string }[] = [
 /** Rendered by the table only while open, so each opening starts with nothing selected. */
 export function ResolveTaskDialog({ task, ctx, onClose }: Props) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  useReturnFocus();
   const { pending, error, run } = useSubmit();
   const qty = task.unresolvedQty;
 

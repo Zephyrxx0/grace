@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cancelTask } from '@/lib/api';
 import { skuLabel } from '@/lib/format';
 import type { ActionContext } from './action-context';
+import { useReturnFocus } from '@/lib/use-return-focus';
 import { useSubmit } from '@/lib/use-submit';
 
 type Props = { task: TaskView; ctx: ActionContext; onClose: () => void };
@@ -20,6 +21,7 @@ const DEFAULT_REASON = 'Need reduced — not yet picked up';
 /** Rendered by the table only while open, so each opening starts with the default reason. */
 export function CancelTaskDialog({ task, ctx, onClose }: Props) {
   const [reason, setReason] = useState(DEFAULT_REASON);
+  useReturnFocus();
   const { pending, error, run } = useSubmit();
   const point = ctx.names.point(task.pointId);
   const shelter = ctx.names.shelter(task.shelterId);

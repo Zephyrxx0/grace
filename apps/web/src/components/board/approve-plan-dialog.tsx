@@ -8,6 +8,7 @@ import { approvePlan, type ApiError } from '@/lib/api';
 import { currentRevisionOf, isApiError } from '@/lib/errors';
 import type { ActionContext } from './action-context';
 import { BundleList } from './plan-bundles';
+import { useReturnFocus } from '@/lib/use-return-focus';
 import { useSubmit } from '@/lib/use-submit';
 
 export type ApprovePlanDialogProps = {
@@ -20,6 +21,7 @@ export type ApprovePlanDialogProps = {
 
 /** Parent renders this only while open, so every opening starts clean. */
 export function ApprovePlanDialog({ draft, revision, ctx, onClose, onRegenerate }: ApprovePlanDialogProps) {
+  useReturnFocus();
   const { pending, error, run } = useSubmit();
   const n = draft.bundles.length;
 

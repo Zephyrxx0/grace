@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { patchNeed } from '@/lib/api';
 import { skuLabel } from '@/lib/format';
+import { useReturnFocus } from '@/lib/use-return-focus';
 import { useSubmit } from '@/lib/use-submit';
 
 export type EditNeedDialogProps = {
@@ -49,6 +50,7 @@ function EditNeedForm({ need, shelterName, token, onClose, onDone, onConflict }:
   const [requested, setRequested] = useState(String(need.requested));
   const [urgent, setUrgent] = useState(need.urgent);
   const [reqError, setReqError] = useState<string | null>(null);
+  useReturnFocus();
   const { pending, error, run } = useSubmit();
 
   const submit = (e: FormEvent) => {
