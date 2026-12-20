@@ -5,6 +5,7 @@ export type AppConfig = {
   sessionSecret: string;
   allowedOrigin: string;
   dynamodbEndpoint: string | undefined;
+  port: number;
 };
 
 type Options = { requireSessionSecret?: boolean };
@@ -28,5 +29,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, opts: Options =
     sessionSecret,
     allowedOrigin: env.ALLOWED_ORIGIN ?? 'http://localhost:3000',
     dynamodbEndpoint: env.DYNAMODB_ENDPOINT || undefined,
+    port: Number(env.PORT ?? 4000),
   };
 }
