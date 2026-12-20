@@ -57,6 +57,32 @@ describe('NeedTable', () => {
   });
 });
 
+describe('NeedTable coverage', () => {
+  const bar = (n: Partial<NeedView>) => {
+    const shelters = [{ shelterId: 'shelter-a', name: 'Oak Shelter', order: 1, needs: [{ ...need, ...n }] }];
+    render(<NeedTable shelters={shelters} onEdit={vi.fn()} />);
+    return screen.queryByRole('progressbar', { name: 'Oak Shelter blankets coverage' });
+  };
+
+  it('shows No request and no bar for zero request', () => {
+    expect(bar({ requested: 0 })).toBeNull();
+    expect(screen.getByText('No request')).toBeInTheDocument();
+  });
+  it('shows partial coverage with accessible name', () => {
+    expect(bar({})).toHaveAttribute('aria-valuenow', '50');
+    expect(screen.getByText('15 of 30 promised or delivered')).toBeInTheDocument();
+  });
+  it('shows complete coverage', () => {
+    expect(bar({ requested: 15 })).toHaveAttribute('aria-valuenow', '100');
+  });
+  it('caps an over-committed bar but keeps truthful text and numbers', () => {
+    expect(bar({ requested: 10, delivered: 4, committed: 12 })).toHaveAttribute('aria-valuenow', '100');
+    expect(screen.getByText('16 of 10 promised or delivered')).toBeInTheDocument();
+    expect(screen.getByText('Over-committed')).toBeInTheDocument();
+    expect(screen.getByText('12')).toBeInTheDocument();
+  });
+});
+
 describe('ActivityTable', () => {
   it('shows empty state', () => {
     render(<ActivityTable movements={[]} />);
@@ -183,5 +209,59 @@ describe('changedIds', () => {
   it('marks nothing when changedIds is omitted', () => {
     render(<ActivityTable movements={[move]} />);
     expect(screen.getByText('Ada').closest('tr')).not.toHaveAttribute('data-changed');
+  });
+});
+
+describe('ActivityTable filters and sorting', () => {
+  const mv = (id: string, o: Partial<MovementView>): MovementView => ({ ...move, movementId: id, actorName: `by-${id}`, ...o });
+  const rows = [
+    mv('m1', { quantity: 40, occurredAt: '2025-01-01T10:00:00Z' }),
+    mv('m2', { type: 'PICKUP', quantity: 9, sku: 'blanket', occurredAt: '2025-01-01T11:00:00Z' }),
+    mv('m3', { type: 'PICKUP', quantity: 100, pointId: 'p2', pointName: 'South Depot', shelterId: 's1', shelterName: 'Oak', occurredAt: '2025-01-01T09:00:00Z' }),
+  ];
+  const pick = async (user: ReturnType<typeof userEvent.setup>, label: string, option: string) => {
+    await user.click(screen.getByRole('combobox', { name: label }));
+    await user.click(await screen.findByRole('option', { name: option }));
+  };
+  const order = () => screen.getAllByText(/^by-m\d$/).map((e) => e.textContent);
+
+  it('labels controls, scope and count', () => {
+    render(<ActivityTable movements={rows} />);
+    for (const l of ['Event type', 'Collection point', 'Shelter', 'SKU', 'Sort by']) expect(screen.getByRole('combobox', { name: l })).toBeInTheDocument();
+    expect(screen.getByText(/Filters apply to the latest 3 loaded movements only/)).toBeInTheDocument();
+    expect(screen.getByText('Showing 3 of 3 loaded')).toBeInTheDocument();
+    expect(order()).toEqual(['by-m2', 'by-m1', 'by-m3']);
+  });
+
+  it('filters, sorts by quantity numerically, and resets', async () => {
+    const user = userEvent.setup();
+    render(<ActivityTable movements={rows} />);
+    await pick(user, 'Event type', 'Picked up');
+    expect(screen.getByText('Showing 2 of 3 loaded')).toBeInTheDocument();
+    await pick(user, 'Sort by', 'Quantity (high to low)');
+    expect(order()).toEqual(['by-m3', 'by-m2']);
+    await user.click(screen.getByRole('button', { name: 'Reset filters' }));
+    expect(order()).toEqual(['by-m2', 'by-m1', 'by-m3']);
+  });
+
+  it('shows a no-match state distinct from the empty state', async () => {
+    const user = userEvent.setup();
+    render(<ActivityTable movements={rows} />);
+    await pick(user, 'Event type', 'Received stock');
+    await pick(user, 'Shelter', 'Oak');
+    expect(screen.getByText('No loaded activity matches these filters.')).toBeInTheDocument();
+    expect(screen.queryByText('No activity yet')).toBeNull();
+  });
+
+  it('keeps expansion and changed highlight on the same movementId after sorting', async () => {
+    const user = userEvent.setup();
+    render(<ActivityTable movements={rows} changedIds={new Set(['m3'])} />);
+    await user.click(screen.getAllByRole('button', { name: /^Show details/ })[2]);
+    await pick(user, 'Sort by', 'Oldest first');
+    const btn = screen.getByRole('button', { name: /^Hide details/ });
+    const row = btn.closest('tr')!;
+    expect(row).toHaveTextContent('by-m3');
+    expect(row).toHaveAttribute('data-changed', 'true');
+    expect(row.nextElementSibling?.firstElementChild?.id).toBe(btn.getAttribute('aria-controls'));
   });
 });

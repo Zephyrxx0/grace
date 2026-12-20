@@ -2,6 +2,7 @@ import type { BoardResponse, NeedView } from '@grace/contracts';
 import { StatusBadge } from '@/components/common/status-badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { CoverageBar } from './coverage-bar';
 import { formatTime, skuLabel } from '@/lib/format';
 
 const NUM = 'text-right tabular-nums';
@@ -31,9 +32,11 @@ export function NeedTable({ shelters, onEdit, changedIds }: Props) {
           <TableRow>
             <TableHead>Shelter</TableHead>
             <TableHead>SKU</TableHead>
-            {['Requested', 'Delivered', 'Committed', 'Actionable'].map((h) => (
-              <TableHead key={h} className={NUM}>{h}</TableHead>
-            ))}
+            <TableHead className={NUM}>Requested</TableHead>
+            <TableHead className={NUM}>Delivered</TableHead>
+            <TableHead className={NUM}>Promised<span className="block text-[11px] font-normal text-muted-foreground">(committed)</span></TableHead>
+            <TableHead className={NUM}>Actionable</TableHead>
+            <TableHead>Coverage</TableHead>
             <TableHead>Flags</TableHead>
             <TableHead>Updated</TableHead>
             <TableHead><span className="sr-only">Actions</span></TableHead>
@@ -48,6 +51,9 @@ export function NeedTable({ shelters, onEdit, changedIds }: Props) {
               <TableCell className={NUM}>{need.delivered}</TableCell>
               <TableCell className={NUM}>{need.committed}</TableCell>
               <TableCell className={NUM}>{need.actionable}</TableCell>
+              <TableCell>
+                <CoverageBar label={`${shelterName} ${skuLabel(need.sku).toLowerCase()} coverage`} requested={need.requested} delivered={need.delivered} committed={need.committed} />
+              </TableCell>
               <TableCell><Flags need={need} /></TableCell>
               <TableCell className="tabular-nums">{formatTime(need.updatedAt)}</TableCell>
               <TableCell>
