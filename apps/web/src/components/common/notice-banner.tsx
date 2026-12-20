@@ -8,9 +8,9 @@ export type Notice = { kind: 'ok' | 'conflict'; message: string; action?: Notice
 export function NoticeBanner({ notice, onDismiss }: { notice: Notice; onDismiss: () => void }) {
   const tone = notice.kind === 'conflict' ? 'border-red-300 bg-red-50 text-red-900' : 'border-green-300 bg-green-50 text-green-900';
   return (
-    <Alert role="status" className={`flex items-center justify-between gap-3 ${tone}`}>
-      <AlertDescription className="text-inherit">{notice.message}</AlertDescription>
-      <div className="flex gap-2">
+    <Alert role="status" className={`flex flex-wrap items-center justify-between gap-3 ${tone}`}>
+      <AlertDescription className="min-w-0 flex-1 basis-56 text-inherit">{notice.message}</AlertDescription>
+      <div className="ml-auto flex flex-wrap gap-2">
         {notice.action && (
           <Button size="sm" variant="outline" onClick={() => { notice.action?.run(); onDismiss(); }}>{notice.action.label}</Button>
         )}

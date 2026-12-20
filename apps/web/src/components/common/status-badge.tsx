@@ -5,10 +5,10 @@ export type Tone = 'neutral' | 'info' | 'warn' | 'danger' | 'ok';
 
 const TONE_CLASS: Record<Tone, string> = {
   neutral: 'bg-secondary text-secondary-foreground',
-  info: 'bg-sky-100 text-sky-900',
-  warn: 'bg-amber-100 text-amber-900',
-  danger: 'bg-red-100 text-red-900',
-  ok: 'bg-green-100 text-green-900',
+  info: 'bg-secondary text-primary',
+  warn: 'bg-[var(--demo-bg)] text-[var(--demo-fg)]',
+  danger: 'bg-destructive/10 text-destructive',
+  ok: 'bg-[#e8f0eb] text-[#315b46]',
 };
 
 /** A status is always shown as text; the tone only adds emphasis. */
