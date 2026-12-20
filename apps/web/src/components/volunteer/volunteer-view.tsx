@@ -27,7 +27,7 @@ function VolunteerContent({ session }: { session: Session }) {
   return (
     <>
       <AppHeader title="Volunteer tasks" persona={persona} updatedAt={poll.lastUpdatedAt} />
-      <PageContainer workspace="volunteer" title="Volunteer deliveries" description="Claim available bundles and manage your pickups." ready={!!data}>
+      <PageContainer workspace="volunteer" title="Volunteer pickups" description="Claim available bundles and manage your pickups." ready={!!data}>
         {poll.error && <ErrorBanner message={`Connection problem: ${poll.error.message} Retrying…`} onRetry={() => void refresh()} />}
         {notice && <NoticeBanner notice={notice} onDismiss={() => setNotice(null)} />}
         {!data ? <LoadingRows rows={4} /> : (
