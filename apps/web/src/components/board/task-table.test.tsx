@@ -182,3 +182,85 @@ describe('TaskTable', () => {
     });
   });
 });
+
+describe('TaskTable filters and sorting', () => {
+  const six = [
+    mk({ taskId: 't1', index: 1, sku: 'blanket', quantity: 40 }),
+    mk({ taskId: 't2', index: 2, sku: 'jacket', quantity: 9, state: 'CLAIMED' }),
+    mk({ taskId: 't3', index: 3, sku: 'blanket', quantity: 100, state: 'CLAIMED', shelterId: 's2' }),
+    mk({ taskId: 't4', index: 4, sku: 'blanket', quantity: 40, state: 'CLAIMED' }),
+    mk({ taskId: 't5', index: 5, sku: 'jacket', quantity: 5, state: 'DELIVERED', receivedQty: 5 }),
+    mk({ taskId: 't6', index: 6, sku: 'jacket', quantity: 7, state: 'CANCELLED' }),
+  ];
+  const pick = async (user: ReturnType<typeof userEvent.setup>, label: string, option: string) => {
+    await user.click(screen.getByRole('combobox', { name: label }));
+    await user.click(await screen.findByRole('option', { name: option }));
+  };
+  const order = () => screen.getAllByText(/^#\d+$/).map((e) => e.textContent);
+  const setup = () => {
+    const user = userEvent.setup();
+    render(<TaskTable tasks={six} ctx={makeCtx()} />);
+    return user;
+  };
+
+  it('labels every control and shows the loaded count and data-safety note', () => {
+    setup();
+    for (const l of ['State', 'Shelter', 'SKU', 'Sort by']) expect(screen.getByRole('combobox', { name: l })).toBeInTheDocument();
+    expect(screen.getByText('Showing 6 of 6 loaded')).toBeInTheDocument();
+    expect(screen.getByText(/never change bundles or stock/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reset filters' })).toBeDisabled();
+  });
+
+  it('combines state and SKU filters', async () => {
+    const user = setup();
+    await pick(user, 'State', 'Claimed');
+    await pick(user, 'SKU', 'Blankets');
+    expect(order()).toEqual(['#3', '#4']);
+    expect(screen.getByText('Showing 2 of 6 loaded')).toBeInTheDocument();
+  });
+
+  it('sorts quantity numerically (100 before 40 before 9) with stable ties', async () => {
+    const user = setup();
+    await pick(user, 'Sort by', 'Quantity (high to low)');
+    expect(order()).toEqual(['#3', '#1', '#4', '#2', '#6', '#5']);
+  });
+
+  it('reset restores defaults', async () => {
+    const user = setup();
+    await pick(user, 'State', 'Delivered');
+    await pick(user, 'Sort by', 'Quantity (high to low)');
+    await user.click(screen.getByRole('button', { name: 'Reset filters' }));
+    expect(order()).toEqual(['#1', '#2', '#3', '#4', '#5', '#6']);
+    expect(screen.getByText('Showing 6 of 6 loaded')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'State' })).toHaveTextContent('All states');
+  });
+
+  it('shows a no-match state distinct from the empty state', async () => {
+    const user = setup();
+    await pick(user, 'State', 'Delivered');
+    await pick(user, 'SKU', 'Blankets');
+    expect(screen.getByText('No bundles match these filters.')).toBeInTheDocument();
+    expect(screen.queryByText('No bundles yet')).toBeNull();
+    expect(screen.getByText('Showing 0 of 6 loaded')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'Reset filters' })[1]);
+    expect(order()).toHaveLength(6);
+  });
+
+  it('keeps the expanded row attached to its taskId after a sort change', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('button', { name: 'Show details for bundle #2' }));
+    await pick(user, 'Sort by', 'Quantity (high to low)');
+    const btn = screen.getByRole('button', { name: 'Hide details for bundle #2' });
+    expect(btn).toHaveAttribute('aria-expanded', 'true');
+    const row = document.getElementById('task-t2')!;
+    expect(row.nextElementSibling?.firstElementChild?.id).toBe(btn.getAttribute('aria-controls'));
+  });
+
+  it('keeps cancel only on eligible rows while filtered', async () => {
+    const user = setup();
+    await pick(user, 'State', 'Claimed');
+    expect(screen.getAllByRole('button', { name: /^Cancel bundle/ })).toHaveLength(3);
+    await pick(user, 'State', 'Delivered');
+    expect(screen.queryByRole('button', { name: /^Cancel bundle/ })).toBeNull();
+  });
+});
