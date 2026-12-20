@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/layout/page-placeholder';
+import { RolePlaceholder } from '@/components/layout/role-placeholder';
 
 export default function Page() {
-  return <PagePlaceholder title="Shelter" />;
+  return <RolePlaceholder role="SHELTER" title="Shelter" />;
 }

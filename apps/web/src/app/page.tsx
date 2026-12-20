@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/layout/page-placeholder';
+import { SignInView } from '@/components/signin/signin-view';
 
 export default function HomePage() {
-  return <PagePlaceholder title="Grace — Blanket Run" />;
+  return <SignInView />;
 }
